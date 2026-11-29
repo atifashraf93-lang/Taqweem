@@ -99,17 +99,28 @@
       'واقعات صرف مشہور مستند ہوں اور کتاب کا نام ساتھ ہو، ورنہ خالی چھوڑیں۔ ہر حصہ تقریباً ' + b + ' الفاظ تک۔ سوالات میں 3 سے 5 سوال دیں۔ ' +
       'جواب صرف JSON میں دیں، ان کلیدوں کے ساتھ (ہر قیمت سادہ متن): ' + keys.join(', ') + '۔ کلید lafzi میں عربی لفظ اور اس کا اردو مطلب فہرست کی صورت میں۔';
     var body = JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 8192 } });
+    var bodyObj = JSON.parse(body);
+    /* the phone's native HTTP client avoids the WebView's cross-origin limits; the browser fetch is the fallback */
+    function send(model) {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', hd = { 'Content-Type': 'application/json', 'x-goog-api-key': key };
+      var H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+      if (H && H.request) {
+        return H.request({ url: url, method: 'POST', headers: hd, data: bodyObj, readTimeout: 90000, connectTimeout: 20000 }).then(function (r) {
+          var d = r.data; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = {}; } }
+          return { ok: r.status >= 200 && r.status < 300, status: r.status, json: d || {} };
+        });
+      }
+      return fetch(url, { method: 'POST', headers: hd, body: body }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, json: j }; }); });
+    }
     function tryM(i, last) {
       if (i >= MODELS.length) return Promise.reject(last || { kind: 'net' });
-      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELS[i] + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: body })
-        .then(function (r) {
-          if (r.status === 400 || r.status === 401 || r.status === 403) return r.json().catch(function () { return {}; }).then(function (j) { var m = (j.error && j.error.message) || ''; return Promise.reject({ kind: /key|API_KEY/i.test(m) ? 'key' : 'bad', msg: m }); });
-          if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { return tryM(i + 1, { kind: r.status === 429 ? 'limit' : r.status === 404 ? 'model' : 'busy', code: r.status, msg: (j.error && j.error.message) || '' }); });
-          return r.json().then(function (j) {
-            var t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.text || ''; }).join('');
-            var o = parseJ(t); return o ? o : tryM(i + 1, { kind: 'bad', msg: 'جواب نامکمل یا غلط شکل میں آیا' });
-          });
-        }, function (er) { return tryM(i + 1, { kind: 'net', msg: String(er && er.message || er) }); });
+      return send(MODELS[i]).then(function (r) {
+        var j = r.json, m = (j.error && j.error.message) || '';
+        if (r.status === 400 || r.status === 401 || r.status === 403) return Promise.reject({ kind: /key|API_KEY/i.test(m) ? 'key' : 'bad', code: r.status, msg: m });
+        if (!r.ok) return tryM(i + 1, { kind: r.status === 429 ? 'limit' : r.status === 404 ? 'model' : 'busy', code: r.status, msg: m });
+        var t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(function (p) { return p.text || ''; }).join('');
+        var o = parseJ(t); return o ? o : tryM(i + 1, { kind: 'bad', msg: 'جواب نامکمل یا غلط شکل میں آیا' });
+      }, function (er) { return tryM(i + 1, { kind: 'net', msg: String(er && er.message || er) }); });
     }
     return tryM(0);
   }
