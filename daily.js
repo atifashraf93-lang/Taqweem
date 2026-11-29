@@ -257,13 +257,13 @@
     if (isNative() && P && P.Filesystem && P.Share) {
       blobToB64(post.blob).then(function (b64) {
         return P.Filesystem.writeFile({ path: name, data: b64, directory: 'CACHE' });
-      }).then(function (r) { return P.Share.share({ title: 'تقویم', dialogTitle: 'پوسٹ شیئر کریں', files: [r.uri] }); })
+      }).then(function (r) { return P.Share.share({ title: 'تقویم', text: post.item && post.item.link ? '🎧 سننے کے لیے ٹچ کریں:\n' + post.item.link : undefined, dialogTitle: 'پوسٹ شیئر کریں', files: [r.uri] }); })
         .catch(function (e) { if (!e || !/cancel/i.test(String(e.message || e))) fallbackShow(); });
       return;
     }
     try {
       var f = new File([post.blob], name, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () { /* cancelled */ }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share(post.item && post.item.link ? { files: [f], text: '🎧 سننے کے لیے ٹچ کریں:\n' + post.item.link } : { files: [f] }).catch(function () { /* cancelled */ }); return; }
     } catch (e) { /* fall through */ }
     fallbackShow();
   }

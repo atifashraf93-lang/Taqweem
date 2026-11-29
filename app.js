@@ -1211,7 +1211,8 @@
     t = e.target.closest('[data-nstat]');
     if (t && window.TaqweemDaily) {
       var ns = NT[+t.dataset.nstat], isHamd = ns.kind.indexOf('حمد') === 0, lines = (ns.v || []).slice(0, 3).map(function (c) { return [].concat(c).join('\n'); }).join('\n\n');
-      window.TaqweemDaily.post({ label: isHamd ? 'حمدِ باری تعالیٰ' : 'نعتِ رسول ﷺ', ar: '', ur: lines || ns.t, ref: lines ? ns.t + (ns.poet ? ' — ' + ns.poet : '') : (ns.poet || (isHamd ? 'حمد' : 'نعت')) });
+      var link = ns.arc ? 'https://archive.org/details/' + ns.arc : (/drive\.usercontent\.google\.com\/download\?id=([\w-]+)/.exec(ns.audio || '') ? 'https://drive.google.com/file/d/' + /id=([\w-]+)/.exec(ns.audio)[1] + '/view' : (/^https:/.test(ns.audio || '') ? ns.audio : ''));
+      window.TaqweemDaily.post({ link: link, label: isHamd ? 'حمدِ باری تعالیٰ' : 'نعتِ رسول ﷺ', ar: '', ur: lines || ns.t, ref: lines ? ns.t + (ns.poet ? ' — ' + ns.poet : '') : (ns.poet || (isHamd ? 'حمد' : 'نعت')) });
       return;
     }
     t = e.target.closest('[data-nshare]');
