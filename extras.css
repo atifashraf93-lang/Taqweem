@@ -260,3 +260,5 @@ html[data-theme="desert"] .htile:nth-child(4) { background: linear-gradient(135d
   #dprint .dar2 { font-size: 20pt; } #dprint .pf { text-align: center; color: #777; font-size: 10pt; margin-top: 20px; }
   html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
 }
+
+.dmsg { margin: 8px 0; padding: 8px 12px; border-radius: 12px; border: 1px solid #c0584d; color: var(--text); font-size: 14px; line-height: 2; position: sticky; top: 0; background: var(--bg); z-index: 2; } .dmsg.ok { border-color: var(--accent); }
