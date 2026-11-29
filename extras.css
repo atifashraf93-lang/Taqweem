@@ -265,3 +265,4 @@ html[data-theme="desert"] .htile:nth-child(4) { background: linear-gradient(135d
 
 .nadd { margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px 14px 12px; } .nadd summary { line-height: 2.3; cursor: pointer; color: var(--accent); }
 .nadd input { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; min-height: 46px; }
+.nfree { display: block; font-size: 14px; line-height: 2.2; color: var(--muted); } .nfree input { width: auto; min-height: 0; vertical-align: middle; margin-inline-end: 6px; }
