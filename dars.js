@@ -87,7 +87,7 @@
   }
 
   /* ---------- AI draft (Gemini, the person's own key) ---------- */
-  var MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest'];
+  var MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
   function aiDraft(d, keys) {
     var key = getKey(); if (!key) return Promise.reject({ kind: 'key' });
     var b = BUDGET[d.mins] || 90;
@@ -113,8 +113,13 @@
       return fetch(url, { method: 'POST', headers: hd, body: body }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, json: j }; }); });
     }
     function tryM(i, last) {
-      if (i >= MODELS.length) return Promise.reject(last || { kind: 'net' });
-      return send(MODELS[i]).then(function (r) {
+      if (i >= MODELS.length * 3) return Promise.reject(last || { kind: 'net' });
+      /* a busy or rate-limited model: try the next one, and after each full round wait a little (up to 3 rounds) */
+      if (i > 0 && i % MODELS.length === 0 && last && (last.kind === 'busy' || last.kind === 'limit' || last.kind === 'model')) return new Promise(function (res) { setTimeout(res, 4000 * (i / MODELS.length)); }).then(function () { return tryM2(i, last); });
+      return tryM2(i, last);
+    }
+    function tryM2(i, last) {
+      return send(MODELS[i % MODELS.length]).then(function (r) {
         var j = r.json, m = (j.error && j.error.message) || '';
         if (r.status === 400 || r.status === 401 || r.status === 403) return Promise.reject({ kind: /key|API_KEY/i.test(m) ? 'key' : 'bad', code: r.status, msg: m });
         if (!r.ok) return tryM(i + 1, { kind: r.status === 429 ? 'limit' : r.status === 404 ? 'model' : 'busy', code: r.status, msg: m });
