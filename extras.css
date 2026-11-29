@@ -221,3 +221,42 @@ html[data-theme="desert"] .htile:nth-child(4) { background: linear-gradient(135d
 .qzo button.ok { border-color: #2fb36b; background: rgba(47, 179, 107, .18); } .qzo button.bad { border-color: #e5534b; background: rgba(229, 83, 75, .16); }
 .qzfb { margin-top: 12px; padding: 10px 14px; border-radius: 14px; line-height: 2; } .qzfb.ok { background: rgba(47, 179, 107, .14); } .qzfb.bad { background: rgba(229, 83, 75, .12); } .qzfb small { display: block; color: var(--muted); }
 .qzres { text-align: center; margin-top: 18px; } .qzbig { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.5; }
+
+/* Dars-e-Quran */
+.dcard { display: flex; gap: 8px; margin-top: 8px; }
+.dcard .dopen { flex: 1; text-align: right; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; display: flex; flex-direction: column; line-height: 1.9; }
+.dcard .dopen span { color: var(--muted); font-size: 13px; }
+.dcard .ddel { width: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+.dai { margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px 12px; }
+.dai summary { line-height: 2.2; cursor: pointer; }
+.dwarn { font-size: 13px; line-height: 2; color: var(--muted); border-right: 3px solid var(--accent); padding: 2px 10px; margin: 8px 0; }
+.dsec { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px 12px; }
+.dsec .dh { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dsec .dh b { color: var(--accent); font-size: 17px; line-height: 2; }
+.dsec .dbadge i { font-style: normal; font-size: 12px; border-radius: 10px; padding: 1px 8px; border: 1px solid var(--line); }
+.dsec .dbadge i.ok { color: #6fcf97; } .dsec .dbadge i.un { color: var(--accent); }
+.dsec .dhint { margin: 0; font-size: 13px; color: var(--muted); line-height: 2; }
+.dsec textarea { width: 100%; box-sizing: border-box; margin-top: 6px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 17px; line-height: 2.1; resize: vertical; min-height: 90px; }
+.dsec[data-k="tilawat"] textarea, .dsec[data-k="dua"] textarea { font-family: var(--arabic); font-size: 22px; line-height: 2.3; }
+.dtools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.dtools button, .dh1 button { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg); font-size: 14px; }
+.dhad { margin-top: 8px; } .dh1 { border-top: 1px solid var(--line); padding: 8px 0; font-size: 15px; line-height: 2; } .dh1 .dar { font-family: var(--arabic); font-size: 19px; direction: rtl; color: var(--accent); } .dh1 small { display: block; color: var(--muted); }
+.dbar { background: var(--bg); padding: 10px 0 max(12px, env(safe-area-inset-bottom, 0px)); margin-top: 14px; }
+.dbar2 { display: flex; gap: 6px; margin-top: 6px; } .dbar2 .btn { min-height: 44px; font-size: 14px; padding: 0 4px; }
+.dar2 { font-family: var(--arabic); font-size: 1.25em; line-height: 2.3; direction: rtl; display: block; text-align: center; }
+.xov.pres { background: #0f2421; align-items: stretch; }
+#pBody { flex: 1; overflow-y: auto; display: flex; }
+.ps { margin: auto; width: 100%; max-width: 760px; text-align: center; line-height: 2.2; }
+.ps .pt { color: var(--accent); font-weight: 700; font-size: 1.1em; margin-bottom: 12px; } .ps .pt small { font-size: .6em; color: var(--muted); }
+.ps .pb { text-align: center; } .ps .dar2 { font-size: 1.5em; }
+.pnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 max(14px, env(safe-area-inset-bottom, 0px)); }
+.pnav button { min-width: 56px; min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 22px; }
+#dprint { display: none; }
+@media print {
+  body.dprinting > *:not(#dprint) { display: none !important; }
+  body.dprinting #dprint { display: block !important; position: static; color: #000; background: #fff; font-family: var(--urdu); direction: rtl; padding: 0; line-height: 2.1; font-size: 15pt; }
+  #dprint h1 { text-align: center; color: #0a5a40; margin: 0; } #dprint h2 { text-align: center; font-weight: 400; margin: 0 0 12px; }
+  #dprint h3 { color: #0a5a40; border-bottom: 1px solid #c9a24a; margin: 14px 0 4px; page-break-after: avoid; } #dprint h3 small { font-size: 10pt; color: #777; }
+  #dprint .dar2 { font-size: 20pt; } #dprint .pf { text-align: center; color: #777; font-size: 10pt; margin-top: 20px; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+}

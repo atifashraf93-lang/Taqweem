@@ -38,7 +38,10 @@
   }
   function cleanAr(t, s, a) {
     t = String(t || '').replace(/۞/g, '').replace(/\s+/g, ' ').trim();
-    if (a === 1 && s !== 1 && s !== 9 && t.indexOf(BSM) === 0) t = t.slice(BSM.length).trim();
+    if (a === 1 && s !== 1 && s !== 9) {
+      if (t.indexOf(BSM) === 0) t = t.slice(BSM.length).trim();
+      else { var w = t.split(' '); if (w.length > 4 && w.slice(0, 4).join(' ').replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/ٱ/g, 'ا') === 'بسم الله الرحمن الرحيم') t = w.slice(4).join(' '); }
+    }
     return t;
   }
   function surahName(s) { var x = Data.SURAHS[s - 1]; return x ? x[0] : String(s); }
