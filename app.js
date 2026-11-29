@@ -1112,7 +1112,7 @@
     return iaGet(IA + 'metadata/' + encodeURIComponent(id)).then(function (j) {
       var fs = (j.files || []).filter(function (f) { return /\.(mp3|ogg|m4a)$/i.test(f.name || '') && f.source !== 'metadata'; });
       var seen = {}, out = [];
-      fs.forEach(function (f) { var k = f.name.replace(/\.[^.]+$/, ''); if (seen[k] && !/mp3$/i.test(f.name)) return; seen[k] = 1; out.push({ name: f.name, title: f.title || f.name.replace(/\.[^.]+$/, ''), url: IA + 'download/' + encodeURIComponent(id) + '/' + f.name.split('/').map(encodeURIComponent).join('/') }); });
+      fs.forEach(function (f) { var k = f.name.replace(/\.[^.]+$/, ''); if (seen[k] && !/mp3$/i.test(f.name)) return; seen[k] = 1; out.push({ name: f.name, title: (/^\s*(mp3|ogg|m4a|audio|track\s*\d*)?\s*$/i.test(f.title || '') ? f.name.replace(/\.[^.]+$/, '') : f.title) || f.name.replace(/\.[^.]+$/, ''), url: IA + 'download/' + encodeURIComponent(id) + '/' + f.name.split('/').map(encodeURIComponent).join('/') }); });
       return { tracks: out.slice(0, 40), lic: (j.metadata && j.metadata.licenseurl) || '', title: (j.metadata && j.metadata.title) || id, creator: (j.metadata && j.metadata.creator) || '' };
     });
   }
@@ -1138,7 +1138,7 @@
       (n.v.length ? '' : '<p class="noaudio">اس کلام کا متن شامل نہیں، صرف آڈیو ہے۔</p>') +
       (n.v.length ? '<div class="nv">' : '<div hidden>') + n.v.map(function (c, k) { return '<div class="l1' + (arabic ? ' ar' : '') + '">' + hEsc(c[0]) + '</div><div class="l2' + (arabic ? ' ar' : '') + '">' + hEsc(c[1]) + '</div>' + (n.m && n.m[k] ? '<div class="mean">' + hEsc(n.m[k]) + '</div>' : '') + (k < n.v.length - 1 ? '<hr style="border:none;border-top:1px solid var(--line);margin:6px 24px">' : ''); }).join('') + '</div>' +
       (n.v.length ? '<button class="btn ghost" data-nshare="' + i + '" style="margin-top:12px">شیئر کریں</button>' : '') +
-      (typeof n.mine === 'number' ? '<button class="btn ghost" data-ndel="' + n.mine + '" style="margin-top:12px">🗑️ فہرست سے ہٹائیں</button>' : '') + (n.arc ? '<button class="btn ghost" data-narcsave="' + i + '" style="margin-top:12px">➕ اپنی فہرست میں رکھیں</button><p class="hnote">ماخذ: Internet Archive (' + hEsc(n.arc) + ')' + (n.lic ? ' · لائسنس: ' + hEsc(n.lic) : '') + '</p>' : (/^https:/.test(n.audio || '') ? '<p class="hnote">یہ نعت انٹرنیٹ سے چلتی ہے۔</p>' : ''));
+      '<button class="btn" data-nstat="' + i + '" style="margin-top:12px">🖼️ اسٹیٹس کارڈ (تقویم کے نام کے ساتھ)</button>' + (typeof n.mine === 'number' ? '<button class="btn ghost" data-ndel="' + n.mine + '" style="margin-top:12px">🗑️ فہرست سے ہٹائیں</button>' : '') + (n.arc ? '<button class="btn ghost" data-narcsave="' + i + '" style="margin-top:12px">➕ اپنی فہرست میں رکھیں</button><p class="hnote">ماخذ: Internet Archive (' + hEsc(n.arc) + ')' + (n.lic ? ' · لائسنس: ' + hEsc(n.lic) : '') + '</p>' : (/^https:/.test(n.audio || '') ? '<p class="hnote">یہ نعت انٹرنیٹ سے چلتی ہے۔</p>' : ''));
     $('#nBody').scrollTop = 0;
     if (n.audio) { if (!naatAudio.src || naatAudio.src.indexOf(n.audio) < 0) { naatAudio.src = n.audio; } nPaint(); }
   }
@@ -1168,6 +1168,7 @@
     b.textContent = '⏹ روکیں';
   }
   function nArcPlay(id, tr, r) {
+    if (/^(mp3|ogg|m4a|audio|track\s*\d*)$/i.test(tr.title) || tr.title.length < 4) tr = { name: tr.name, url: tr.url, title: r.title };
     nBuild(); NT.push({ id: 'ia', t: tr.title, poet: [].concat(r.creator || '').join('، '), kind: 'نعت', audio: tr.url, arc: id, lic: r.lic, v: [] });
     nShow(NT.length - 1);
     var p = naatAudio.play(); if (p && p.catch) p.catch(function () { /* the person taps play */ });
@@ -1207,6 +1208,12 @@
     if (t) { if (confirm('اس نعت کو فہرست سے ہٹائیں؟')) { try { var L2 = JSON.parse(localStorage.getItem('taqweem.naatMine') || '[]'); L2.splice(+t.dataset.ndel, 1); localStorage.setItem('taqweem.naatMine', JSON.stringify(L2)); } catch (x) { /* ignore */ } naatAudio.pause(); nList(); } return; }
     if (e.target.closest('#nSpeak')) { nSpeak(); return; }
     if (e.target.closest('#nPlay')) { if (naatAudio.paused) { var p = naatAudio.play(); if (p && p.catch) p.catch(function () { toast('آواز نہیں چل سکی'); }); } else naatAudio.pause(); return; }
+    t = e.target.closest('[data-nstat]');
+    if (t && window.TaqweemDaily) {
+      var ns = NT[+t.dataset.nstat], isHamd = ns.kind.indexOf('حمد') === 0, lines = (ns.v || []).slice(0, 3).map(function (c) { return [].concat(c).join('\n'); }).join('\n\n');
+      window.TaqweemDaily.post({ label: isHamd ? 'حمدِ باری تعالیٰ' : 'نعتِ رسول ﷺ', ar: '', ur: lines || ns.t, ref: lines ? ns.t + (ns.poet ? ' — ' + ns.poet : '') : (ns.poet || (isHamd ? 'حمد' : 'نعت')) });
+      return;
+    }
     t = e.target.closest('[data-nshare]');
     if (t) { var n = NT[+t.dataset.nshare], text = n.t + '\n' + n.poet + '\n\n' + n.v.map(function (c) { return c[0] + '\n' + c[1]; }).join('\n\n') + '\n\n— تقویم، Developed by SMAA'; if (navigator.share) navigator.share({ text: text }).catch(function () { /* cancelled */ }); else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('نقل کر لی گئی'); }); }
   });

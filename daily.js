@@ -185,7 +185,8 @@
     /* fit arabic + urdu into the space between y and bottom */
     var ar = post.noAr ? '' : it.ar, uu = post.noUr ? '' : it.ur, as = small ? 52 : 66, us = small ? 32 : 40, aL, uL, ah, uh, total;
     var min = small ? 26 : 30;
-    if ((ar.length + uu.length) < 170) { as = Math.round(as * 1.3); us = Math.round(us * 1.3); }
+    if ((ar.length + uu.length) < 60) { as = Math.round(as * 1.7); us = Math.round(us * 1.7); }
+    else if ((ar.length + uu.length) < 170) { as = Math.round(as * 1.3); us = Math.round(us * 1.3); }
     for (; ;) {
       c.font = as + 'px Amiri, "Noto Naskh Arabic", serif'; aL = wrap(c, ar, maxW); ah = aL.length * as * 1.9;
       c.font = us + 'px "Noto Nastaliq Urdu", serif'; uL = wrap(c, uu, maxW); uh = uL.length * us * 2.05;
