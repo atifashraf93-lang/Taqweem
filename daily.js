@@ -130,9 +130,15 @@
   var STYLES = {
     green: { name: 'سبز', bg: ['#0A1B19', '#16352F'], fg: '#F4EFE3', mut: '#A9BDB6', acc: '#E2B861', line: '#2A514A' },
     cream: { name: 'کریم', bg: ['#F6F1E4', '#EDE6D3'], fg: '#1B2B28', mut: '#5E6F6A', acc: '#8A5A00', line: '#CFC4A6' },
-    night: { name: 'نیلا', bg: ['#0B1426', '#17305A'], fg: '#F3F1EA', mut: '#B5C0D6', acc: '#E0BB63', line: '#35507F' }
+    night: { name: 'نیلا', bg: ['#0B1426', '#17305A'], fg: '#F3F1EA', mut: '#B5C0D6', acc: '#E0BB63', line: '#35507F' },
+    gold: { name: 'سنہرا', bg: ['#1A1405', '#3B2B08'], fg: '#FFF6DD', mut: '#D9C48A', acc: '#F2C14E', line: '#6B5316' },
+    rose: { name: 'گلابی', bg: ['#2A0F1C', '#5A1F3A'], fg: '#FFF1F5', mut: '#E3B8C8', acc: '#F5B8CE', line: '#7A3553' },
+    white: { name: 'سفید', bg: ['#FFFFFF', '#EEF4F1'], fg: '#12302A', mut: '#5B706A', acc: '#0F7B5F', line: '#BFD3CB' },
+    black: { name: 'سیاہ', bg: ['#000000', '#141414'], fg: '#F5F5F5', mut: '#9A9A9A', acc: '#D9B65C', line: '#333333' },
+    teal: { name: 'فیروزی', bg: ['#052B2B', '#0B5A56'], fg: '#EAFBF7', mut: '#A5D6CD', acc: '#7FE3CF', line: '#1F7C75' },
+    sand: { name: 'ریتیلا', bg: ['#EAD9B6', '#D9C08E'], fg: '#2A1F0A', mut: '#6B5A33', acc: '#7A4A00', line: '#B79F66' }
   };
-  var post = { item: null, style: 'green', fmt: 'story', url: '', blob: null };
+  var post = { item: null, style: 'green', fmt: 'story', url: '', blob: null, noAr: false, noUr: false };
   function wrap(ctx, text, maxW) {
     var words = String(text).split(/\s+/), lines = [], line = '';
     words.forEach(function (w) {
@@ -148,17 +154,23 @@
     return Promise.race([Promise.all([document.fonts.load('60px Amiri', 'بسم'), document.fonts.load('40px "Noto Nastaliq Urdu"', 'بسم')]).catch(function () { /* ignore */ }), t]);
   }
   function drawPost(it, styleKey, fmt) {
-    var S = STYLES[styleKey] || STYLES.green, W = 1080, H = fmt === 'sq' ? 1080 : 1920;
+    var S = STYLES[styleKey] || STYLES.green, W = 1080, H = fmt === 'sq' ? 1080 : fmt === 'port' ? 1350 : 1920, small = fmt !== 'story';
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var c = cv.getContext('2d');
     var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, S.bg[0]); g.addColorStop(1, S.bg[1]);
     c.fillStyle = g; c.fillRect(0, 0, W, H);
+    /* soft eight-point star pattern */
+    c.save(); c.globalAlpha = 0.07; c.strokeStyle = S.acc; c.lineWidth = 2;
+    for (var px = 0; px < W + 120; px += 120) for (var py = 0; py < H + 120; py += 120) {
+      c.save(); c.translate(px, py); c.strokeRect(-30, -30, 60, 60); c.rotate(Math.PI / 4); c.strokeRect(-30, -30, 60, 60); c.restore();
+    }
+    c.restore();
     c.strokeStyle = S.acc; c.globalAlpha = 0.55; c.lineWidth = 3; c.strokeRect(36, 36, W - 72, H - 72);
     c.globalAlpha = 0.25; c.strokeRect(52, 52, W - 104, H - 104); c.globalAlpha = 1;
     c.textAlign = 'center'; c.direction = 'rtl'; c.textBaseline = 'alphabetic';
-    var top = fmt === 'sq' ? 100 : 190;
+    var top = small ? 100 : 190;
     /* ornament */
-    var ox = W / 2, oy = top + 40, r = fmt === 'sq' ? 34 : 52;
+    var ox = W / 2, oy = top + 40, r = small ? 34 : 52;
     c.strokeStyle = S.acc; c.lineWidth = 4;
     c.strokeRect(ox - r, oy - r, r * 2, r * 2);
     c.save(); c.translate(ox, oy); c.rotate(Math.PI / 4); c.strokeRect(-r, -r, r * 2, r * 2); c.restore();
@@ -166,10 +178,11 @@
     c.fillStyle = S.acc; c.font = '600 44px "Noto Nastaliq Urdu", serif'; c.fillText(it.label, W / 2, y);
     y += 40;
     /* bottom block */
-    var footH = fmt === 'sq' ? 130 : 200, bottom = H - footH - 20, maxW = W - 220;
+    var footH = small ? 130 : 200, bottom = H - footH - 20, maxW = W - 220;
     /* fit arabic + urdu into the space between y and bottom */
-    var ar = it.ar, uu = it.ur, as = fmt === 'sq' ? 52 : 66, us = fmt === 'sq' ? 32 : 40, aL, uL, ah, uh, total;
-    var min = fmt === 'sq' ? 26 : 30;
+    var ar = post.noAr ? '' : it.ar, uu = post.noUr ? '' : it.ur, as = small ? 52 : 66, us = small ? 32 : 40, aL, uL, ah, uh, total;
+    var min = small ? 26 : 30;
+    if ((ar.length + uu.length) < 170) { as = Math.round(as * 1.3); us = Math.round(us * 1.3); }
     for (; ;) {
       c.font = as + 'px Amiri, "Noto Naskh Arabic", serif'; aL = wrap(c, ar, maxW); ah = aL.length * as * 1.9;
       c.font = us + 'px "Noto Nastaliq Urdu", serif'; uL = wrap(c, uu, maxW); uh = uL.length * us * 2.05;
@@ -181,7 +194,7 @@
     var yy = start + as * 1.5;
     c.fillStyle = S.fg; c.font = as + 'px Amiri, "Noto Naskh Arabic", serif';
     aL.forEach(function (l) { c.fillText(l, W / 2, yy); yy += as * 1.9; });
-    yy += 20; c.strokeStyle = S.line; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 90, yy - 30); c.lineTo(W / 2 + 90, yy - 30); c.stroke();
+    yy += 20; if (aL.length && uL.length) { c.strokeStyle = S.line; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2 - 90, yy - 30); c.lineTo(W / 2 + 90, yy - 30); c.stroke(); }
     yy += 40; c.fillStyle = S.mut === S.fg ? S.fg : S.fg; c.globalAlpha = 0.92; c.font = us + 'px "Noto Nastaliq Urdu", serif';
     uL.forEach(function (l) { c.fillText(l, W / 2, yy); yy += us * 2.05; });
     c.globalAlpha = 1; yy += 10; c.fillStyle = S.acc; c.font = '600 ' + Math.max(28, us - 4) + 'px "Noto Nastaliq Urdu", serif';
@@ -193,20 +206,21 @@
   }
   var postEl = null;
   function openPost(it) {
-    post.item = it;
+    post.item = it; post.noAr = !it.ar; post.noUr = !it.ur;
     if (!postEl) {
       postEl = document.createElement('div');
       postEl.id = 'dpost'; postEl.hidden = true; postEl.setAttribute('role', 'dialog'); postEl.setAttribute('aria-label', 'پوسٹ');
       postEl.innerHTML = '<div class="dq-top"><button class="dp-x" id="dqX" aria-label="بند کریں">✕</button><b>واٹس ایپ اسٹیٹس پوسٹ</b></div>' +
         '<div class="dq-view"><img id="dqImg" alt="پوسٹ کا نمونہ"><div class="dq-wait" id="dqWait">بن رہی ہے…</div></div>' +
-        '<div class="dq-row" id="dqStyles"></div><div class="dq-row" id="dqFmt"><button data-f="story">اسٹیٹس (۹:۱۶)</button><button data-f="sq">مربع</button></div>' +
+        '<div class="dq-row" id="dqStyles"></div><div class="dq-row" id="dqFmt"><button data-f="story">اسٹیٹس (۹:۱۶)</button><button data-f="port">پورٹریٹ (۴:۵)</button><button data-f="sq">مربع</button></div><div class="dq-row" id="dqTog"><button data-g="ar">عربی</button><button data-g="ur">اردو ترجمہ</button></div>' +
         '<div class="dq-row"><button class="dp-p" id="dqShare">شیئر / اسٹیٹس لگائیں</button></div><div class="dq-note" id="dqNote"></div>';
       (document.getElementById('app') || document.body).appendChild(postEl);
       $('#dqStyles').innerHTML = Object.keys(STYLES).map(function (k) { return '<button data-s="' + k + '">' + STYLES[k].name + '</button>'; }).join('');
       $('#dqX').addEventListener('click', function () { postEl.hidden = true; });
       postEl.addEventListener('click', function (e) {
         var b = e.target.closest('[data-s]'); if (b) { post.style = b.dataset.s; paintPost(); return; }
-        b = e.target.closest('[data-f]'); if (b) { post.fmt = b.dataset.f; paintPost(); }
+        b = e.target.closest('[data-f]'); if (b) { post.fmt = b.dataset.f; paintPost(); return; }
+        b = e.target.closest('[data-g]'); if (b) { var k = b.dataset.g === 'ar' ? 'noAr' : 'noUr', other = k === 'noAr' ? 'noUr' : 'noAr'; if (!post[k] && post[other]) return; post[k] = !post[k]; paintPost(); }
       });
       $('#dqShare').addEventListener('click', sharePost);
     }
@@ -215,6 +229,7 @@
   function paintPost() {
     $$('#dqStyles button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === post.style)); });
     $$('#dqFmt button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === post.fmt)); });
+    $$('#dqTog button').forEach(function (b) { b.setAttribute('aria-pressed', String(!(b.dataset.g === 'ar' ? post.noAr : post.noUr))); });
     $('#dqWait').hidden = false; $('#dqNote').textContent = '';
     var token = (post.token = (post.token || 0) + 1);
     fontsReady().then(function () {

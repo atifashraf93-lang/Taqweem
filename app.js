@@ -1051,7 +1051,7 @@
       if (q && normAr(h[1] + ' ' + h[2] + ' ' + h[3]).indexOf(q) < 0) return '';
       shown++;
       var on = hfav.indexOf(i) > -1;
-      return '<div class="hcard" id="hd' + i + '"><div class="ht"><span>' + HT[h[0]] + '</span><span>' + ur(i + 1) + '</span></div><div class="har">' + hEsc(h[1]) + '</div><div class="hur">' + hEsc(h[2]) + '</div><div class="hs">' + hEsc(h[3]) + '</div><div class="hact"><button data-hfav="' + i + '" aria-pressed="' + on + '">' + (on ? '★ پسندیدہ' : '☆ پسندیدہ') + '</button><button data-hshare="' + i + '">شیئر</button></div></div>';
+      return '<div class="hcard" id="hd' + i + '"><div class="ht"><span>' + HT[h[0]] + '</span><span>' + ur(i + 1) + '</span></div><div class="har">' + hEsc(h[1]) + '</div><div class="hur">' + hEsc(h[2]) + '</div><div class="hs">' + hEsc(h[3]) + '</div><div class="hact"><button data-hfav="' + i + '" aria-pressed="' + on + '">' + (on ? '★ پسندیدہ' : '☆ پسندیدہ') + '</button><button data-hcard="' + i + '">🖼️ کارڈ</button><button data-hshare="' + i + '">شیئر</button></div></div>';
     }).join('');
     $('#hList').innerHTML = html + (shown ? '<p class="hnote">ترجمہ و حوالہ مختصر ہے۔ مکمل تفصیل کے لیے مستند کتبِ حدیث اور اہلِ علم سے رجوع کریں۔</p>' : '<div class="empty">کوئی حدیث نہیں ملی۔</div>');
     $('#hCount').textContent = '· ' + ur(shown);
@@ -1072,6 +1072,7 @@
     t = e.target.closest('[data-hfav]');
     if (t) { var i = +t.dataset.hfav, ix = hfav.indexOf(i); if (ix > -1) hfav.splice(ix, 1); else hfav.push(i); store('hfav', hfav); var y = $('#hList').scrollTop; paintHadith(); $('#hList').scrollTop = y; return; }
     t = e.target.closest('[data-hshare]'); if (t) shareHadith(+t.dataset.hshare);
+    t = e.target.closest('[data-hcard]'); if (t && window.TaqweemDaily) { var hh = HD[+t.dataset.hcard]; window.TaqweemDaily.post({ label: 'حدیثِ مبارکہ', ar: hh[1], ur: hh[2], ref: hh[3] }); }
   });
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-hday]')) openHadith(hadithOfDay());
@@ -1229,6 +1230,7 @@
     box.scrollTop = 0;
   }
   function mGo(p) { mCur = Math.min(604, Math.max(1, p | 0)); mRender(); }
+  window.TaqweemMushaf = { go: function (p) { openMushaf(); mGo(p); } };
   function openMushaf() { $('#mushaf').hidden = false; requestAnimationFrame(mRender); }
   var mTab = 's';
   function mSheetRender() {

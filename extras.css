@@ -190,3 +190,34 @@ html[data-theme="desert"] .htile:nth-child(4) { background: linear-gradient(135d
 .uplace .ubtn { display: inline-block; margin-top: 6px; text-decoration: none; text-align: center; }
 .uem { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
 .uem .ubtn { text-decoration: none; min-width: 90px; text-align: center; }
+
+/* plus: search, card maker, quiz */
+.xov { position: absolute; inset: 0; z-index: 26; background: var(--bg); display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; }
+.xov[hidden] { display: none; }
+.xov .hl { flex: 1; overflow-y: auto; padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+.xov mark { background: rgba(226, 184, 97, .35); color: inherit; border-radius: 4px; padding: 0 2px; }
+.xov .htopics { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 4px; }
+.xov .htopics button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; line-height: 2; }
+.xov .htopics button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.xf { margin-top: 10px; } .xf label { display: block; font-size: 13px; color: var(--muted); line-height: 2; }
+.xf input, .xf select, .xf textarea, .search input { width: 100%; box-sizing: border-box; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font: inherit; min-height: 46px; }
+.xf.two { display: flex; gap: 8px; } .xf.two > div { flex: 1; }
+.cmhl { max-height: 46vh; overflow-y: auto; }
+.cmh { display: block; width: 100%; text-align: right; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; margin-top: 6px; line-height: 1.9; }
+.cmh.on { border-color: var(--accent); } .cmh small { display: block; color: var(--accent); font-size: 12px; }
+#dqStyles { flex-wrap: wrap; } #dqStyles button { flex: 1 1 22%; min-height: 40px; font-size: 13px; }
+#dqFmt button, #dqTog button { font-size: 13px; } #dqTog button[aria-pressed="false"], #dqFmt button[aria-pressed="false"], #dqStyles button[aria-pressed="false"] { opacity: .7; }
+.qzp { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.qzchip { display: flex; flex-direction: column; align-items: center; min-width: 76px; padding: 8px 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); line-height: 1.6; }
+.qzchip span { font-size: 28px; } .qzchip b { font-size: 14px; } .qzchip small { color: var(--accent); font-size: 12px; } .qzchip.done { border-color: var(--accent); }
+.qzp.big .qzchip { min-width: 96px; padding: 14px 12px; } .qzp.big .qzchip span { font-size: 36px; }
+.qzb { margin-top: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.qzrow { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); line-height: 2; } .qzrow:last-child { border: 0; }
+.qzn { width: 28px; text-align: center; } .qzv { margin-inline-start: auto; font-weight: 700; color: var(--accent); }
+.qzbar { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; line-height: 2; margin-top: 8px; }
+.qzprog { height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; } .qzprog i { display: block; height: 100%; background: var(--accent); }
+.qzq { margin: 18px 0 12px; font-size: 21px; line-height: 2.1; text-align: center; }
+.qzo button { display: block; width: 100%; min-height: 52px; margin-top: 8px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); font-size: 17px; line-height: 1.9; padding: 6px 12px; }
+.qzo button.ok { border-color: #2fb36b; background: rgba(47, 179, 107, .18); } .qzo button.bad { border-color: #e5534b; background: rgba(229, 83, 75, .16); }
+.qzfb { margin-top: 12px; padding: 10px 14px; border-radius: 14px; line-height: 2; } .qzfb.ok { background: rgba(47, 179, 107, .14); } .qzfb.bad { background: rgba(229, 83, 75, .12); } .qzfb small { display: block; color: var(--muted); }
+.qzres { text-align: center; margin-top: 18px; } .qzbig { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1.5; }
