@@ -10,6 +10,7 @@
   function ur(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[+d]; }); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   function store(key, val) {
@@ -346,6 +347,12 @@
     ]).catch(function () { /* channels unavailable */ });
   }
 
+  /* the person's own notification time for a prayer (for example the mosque jamaat time), otherwise the calculated time */
+  function remAt(k, t, date) {
+    var c = (store('ptime') || {})[k], m = /^(\d{1,2}):(\d{2})$/.exec(c || '');
+    if (!m || +m[1] > 23 || +m[2] > 59) return t[k];
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), +m[1], +m[2], 0);
+  }
   function scheduleReminders() {
     var LN = nativeLN();
     if (!LN || (!store('rem') && !store('fastrem') && !store('chk'))) return Promise.resolve();
@@ -355,8 +362,9 @@
       var t = dayTimes(date);
       if (!t) continue;
       REM_KEYS.forEach(function (k, i) {
-        if (t[k] > now) {
-          list.push({ id: d * 10 + i + 1, title: 'نماز کا وقت', body: 'اب ' + prayerLabel(k, t[k]) + ' کا وقت ہے', channelId: azanOn() ? 'azan' : 'prayer', schedule: { at: t[k], allowWhileIdle: true } });
+        var at = remAt(k, t, date);
+        if (at > now) {
+          list.push({ id: d * 10 + i + 1, title: 'نماز کا وقت', body: 'اب ' + prayerLabel(k, t[k]) + ' کا وقت ہے', channelId: azanOn() ? 'azan' : 'prayer', schedule: { at: at, allowWhileIdle: true } });
         }
       });
     }
@@ -393,6 +401,58 @@
       }).catch(function () { toast('یاد دہانی چالو نہیں ہو سکی'); });
     });
     scheduleReminders();
+  }
+
+
+  /* ---- own notification times + exact-alarm permission ---- */
+  function exactState(LN) {
+    return LN.checkExactNotificationSetting ? LN.checkExactNotificationSetting().then(function (r) { return r && r.exact_alarm; }, function () { return 'granted'; }) : Promise.resolve('granted');
+  }
+  function setupRemTimes() {
+    var LN = nativeLN(); if (!LN) return;
+    var row = $('#remTimeRow'), btn = $('#remTimeBtn'); if (!row || !btn) return;
+    row.hidden = false;
+    function paintT() { var p = store('ptime') || {}, n = Object.keys(p).filter(function (k) { return p[k]; }).length; btn.textContent = n ? ur(n) + ' مقرر' : 'مقرر کریں'; btn.setAttribute('aria-pressed', String(!!n)); }
+    paintT();
+    var ov = null;
+    function html() {
+      var p = store('ptime') || {};
+      return '<button class="back" data-tb aria-label="واپس">واپس</button><div class="hl"><h1 style="margin:0;font-size:22px;line-height:2">نوٹیفکیشن کے اوقات</h1><p style="color:var(--muted);font-size:14px;line-height:2;margin:0 0 8px">جس نماز کا اپنا وقت لکھیں گے، اسی وقت نوٹیفکیشن آئے گا (مثلاً مسجد کی جماعت کا وقت)۔ خالی چھوڑیں تو حساب والا وقت رہے گا۔</p>' +
+        PRAYERS.filter(function (x) { return REM_KEYS.indexOf(x[0]) >= 0; }).map(function (x) {
+          return '<div class="xf" style="display:flex;align-items:center;gap:10px"><label style="flex:1;margin:0">' + x[1] + '</label><input type="time" data-pk="' + x[0] + '" value="' + (p[x[0]] || '') + '" style="width:150px"><button class="ghost" data-pclr="' + x[0] + '" aria-label="خالی کریں" style="min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)">✕</button></div>';
+        }).join('') +
+        '<button class="btn ghost" data-ppre style="margin-top:12px">مثال: ظہر ۱:۰۰ · عصر ۴:۳۰ · عشاء ۷:۳۰</button>' +
+        '<button class="btn" data-psave style="margin-top:10px">محفوظ کریں</button>' +
+        '<div id="exWarn" class="dwarn" style="margin-top:14px"></div></div>';
+    }
+    function exCheck() {
+      exactState(LN).then(function (st) {
+        var el = $('#exWarn'); if (!el) return;
+        if (st === 'granted') { el.innerHTML = '✅ بالکل درست وقت پر نوٹیفکیشن کی اجازت ملی ہوئی ہے۔'; return; }
+        el.innerHTML = '⚠️ فون نے "الارم اور یاد دہانیاں" کی اجازت نہیں دی، اس لیے نوٹیفکیشن کئی منٹ دیر سے آ سکتے ہیں۔<button class="btn" data-pex style="margin-top:8px">اجازت دیں</button>';
+      });
+    }
+    btn.addEventListener('click', function () {
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'xptime'; ov.className = 'xov'; (document.getElementById('app') || document.body).appendChild(ov);
+        ov.addEventListener('click', function (e) {
+          var t;
+          if (e.target.closest('[data-tb]')) { ov.hidden = true; return; }
+          if ((t = e.target.closest('[data-pclr]'))) { var i = $('[data-pk="' + t.dataset.pclr + '"]', ov); i.value = ''; return; }
+          if (e.target.closest('[data-ppre]')) { var pre = { dhuhr: '13:00', asr: '16:30', isha: '19:30' }; Object.keys(pre).forEach(function (k) { $('[data-pk="' + k + '"]', ov).value = pre[k]; }); return; }
+          if (e.target.closest('[data-pex]')) { LN.changeExactNotificationSetting().then(function () { setTimeout(exCheck, 1500); }, function () { /* ignore */ }); return; }
+          if (e.target.closest('[data-psave]')) {
+            var o = {}; $$('[data-pk]', ov).forEach(function (i) { if (i.value) o[i.dataset.pk] = i.value; });
+            store('ptime', o); paintT();
+            LN.requestPermissions().then(function () { return scheduleReminders(); }).then(function () { toast(store('rem') ? 'اوقات محفوظ، نوٹیفکیشن نئے وقت پر آئیں گے' : 'اوقات محفوظ ہو گئے۔ یاد دہانی چالو کرنا نہ بھولیں'); });
+            exCheck(); return;
+          }
+        });
+      }
+      ov.innerHTML = html(); ov.hidden = false; exCheck();
+    });
+    /* reminders on but no exact-alarm permission: nudge once per start */
+    if (store('rem')) exactState(LN).then(function (st) { if (st !== 'granted') toast('درست وقت پر نوٹیفکیشن کے لیے "نوٹیفکیشن کے اپنے اوقات" میں اجازت دیں'); });
   }
 
   /* ---------- hijri calendar ---------- */
@@ -1786,7 +1846,7 @@
   $$('.locname').forEach(function (el) { el.textContent = state.loc.name; });
   renderQibla();
   initCompass();
-  setupReminders();
+  setupReminders(); setupRemTimes();
   setupFastReminders();
   setupChk();
   setupAzan();
