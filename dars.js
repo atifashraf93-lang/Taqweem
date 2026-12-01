@@ -168,7 +168,7 @@
       '<button class="btn" data-dnew style="margin-top:8px">+ نیا درس تیار کریں</button>' +
       '<div class="search" style="margin-top:12px"><input id="dSearch" type="search" placeholder="محفوظ دروس میں تلاش" value="' + esc(st.q) + '"></div>' +
       '<div style="margin-top:10px">' + (list.length ? list.map(function (d) {
-        return '<div class="dcard"><button class="dopen" data-dopen="' + d.id + '"><b>' + rangeText(d) + '</b><span>' + ur(d.mins) + ' منٹ · ' + new Date(d.updated).toLocaleDateString('ur-PK') + '</span></button><button class="ddel" data-ddel="' + d.id + '" aria-label="حذف کریں">🗑️</button></div>';
+        return '<div class="dscard"><button class="dopen" data-dopen="' + d.id + '"><b>' + rangeText(d) + '</b><span>' + ur(d.mins) + ' منٹ · ' + new Date(d.updated).toLocaleDateString('ur-PK') + '</span></button><button class="ddel" data-ddel="' + d.id + '" aria-label="حذف کریں">🗑️</button></div>';
       }).join('') : '<p style="color:var(--muted);line-height:2">' + (all().length ? 'کوئی درس نہیں ملا۔' : 'ابھی کوئی محفوظ درس نہیں۔ اوپر سے نیا درس بنائیں۔') + '</p>') + '</div>');
   }
 
