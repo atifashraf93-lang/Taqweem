@@ -423,9 +423,20 @@
         }).join('') +
         '<button class="btn ghost" data-ppre style="margin-top:12px">مثال: ظہر ۱:۰۰ · عصر ۴:۳۰ · عشاء ۷:۳۰</button>' +
         '<button class="btn" data-psave style="margin-top:10px">محفوظ کریں</button>' +
-        '<div id="exWarn" class="dwarn" style="margin-top:14px"></div></div>';
+        '<div id="exWarn" class="dwarn" style="margin-top:14px"></div>' +
+        '<h2 style="font-size:17px;line-height:2;margin:14px 0 0">فون میں لگے ہوئے اگلے نوٹیفکیشن</h2><div id="pendBox" style="font-size:15px;line-height:2.2"></div>' +
+        '<button class="btn ghost" data-ptest style="margin-top:10px">🔔 ایک منٹ بعد ٹیسٹ نوٹیفکیشن</button></div>';
+    }
+    function pend() {
+      LN.getPending().then(function (r) {
+        var el = $('#pendBox'); if (!el) return;
+        var L = (r.notifications || []).filter(function (n) { return n.schedule && n.schedule.at && n.id < 7000; })
+          .map(function (n) { return { at: new Date(n.schedule.at), body: n.body || n.title || '' }; }).sort(function (a, b) { return a.at - b.at; }).slice(0, 6);
+        el.innerHTML = L.length ? L.map(function (n) { return '<div>' + ur(('0' + n.at.getHours()).slice(-2) + ':' + ('0' + n.at.getMinutes()).slice(-2)) + ' · ' + n.at.toLocaleDateString('ur-PK', { weekday: 'short', day: 'numeric', month: 'short' }) + ' — ' + n.body.replace('اب ', '').replace(' کا وقت ہے', '') + '</div>'; }).join('') : 'کوئی نوٹیفکیشن نہیں لگا ہوا۔ یاد دہانی چالو کر کے محفوظ کریں۔';
+      }, function () { /* ignore */ });
     }
     function exCheck() {
+      pend();
       exactState(LN).then(function (st) {
         var el = $('#exWarn'); if (!el) return;
         if (st === 'granted') { el.innerHTML = '✅ بالکل درست وقت پر نوٹیفکیشن کی اجازت ملی ہوئی ہے۔'; return; }
@@ -440,6 +451,7 @@
           if (e.target.closest('[data-tb]')) { ov.hidden = true; return; }
           if ((t = e.target.closest('[data-pclr]'))) { var i = $('[data-pk="' + t.dataset.pclr + '"]', ov); i.value = ''; return; }
           if (e.target.closest('[data-ppre]')) { var pre = { dhuhr: '13:00', asr: '16:30', isha: '19:30' }; Object.keys(pre).forEach(function (k) { $('[data-pk="' + k + '"]', ov).value = pre[k]; }); return; }
+          if (e.target.closest('[data-ptest]')) { LN.requestPermissions().then(function () { return LN.schedule({ notifications: [{ id: 6999, title: 'ٹیسٹ نوٹیفکیشن', body: 'یہ ٹیسٹ ایک منٹ بعد آنا تھا', channelId: 'prayer', schedule: { at: new Date(Date.now() + 60000), allowWhileIdle: true } }] }); }).then(function () { toast('ایک منٹ بعد نوٹیفکیشن آنا چاہیے۔ ایپ بند کر کے انتظار کریں'); pend(); }, function () { toast('ٹیسٹ نہیں لگ سکا'); }); return; }
           if (e.target.closest('[data-pex]')) { LN.changeExactNotificationSetting().then(function () { setTimeout(exCheck, 1500); }, function () { /* ignore */ }); return; }
           if (e.target.closest('[data-psave]')) {
             var o = {}; $$('[data-pk]', ov).forEach(function (i) { if (i.value) o[i.dataset.pk] = i.value; });
