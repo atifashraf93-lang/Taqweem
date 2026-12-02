@@ -841,7 +841,7 @@
         (lines[i] && md !== 'ar' ? '<p' + (md === 'ur' ? ' class="uo" style="font-size:' + Math.round(fs * .7) + 'px"' : '') + '>' + escapeHtml(lines[i]) + '</p>' : '') + '</div>';
     }
     if (!html) html = '<div class="empty">اس سورت کا متن فائل میں نہیں ملا۔</div>';
-    var who = trans ? (trans.maududi ? 'مولانا ابوالاعلیٰ مودودی' : 'درآمد شدہ فائل') : '';
+    var who = trans ? (trans.maududi ? 'مولانا ابوالاعلیٰ مودودی رحمہ اللہ' : 'درآمد شدہ فائل') : '';
     box.innerHTML = '<div class="qtools"><button data-fs="-2" aria-label="چھوٹا">A−</button><button data-fs="2" aria-label="بڑا">A+</button><button id="qsync" aria-pressed="' + (store('qsync') !== false) + '">آیت نمایاں</button></div>' + html +
       '<div class="tcredit">' + (who ? 'ترجمہ: ' + who + ' · ' : '') + 'متن و ترجمہ ماخذ: <a href="https://tanzil.net" style="color:var(--accent)">tanzil.net</a>' + (trans && !trans.bundled ? '<button id="tRemove">ہٹائیں</button>' : '') + '</div>';
     hl = { n: player.n, i: -1, w: weights() };

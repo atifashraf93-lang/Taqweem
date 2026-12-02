@@ -1,14 +1,14 @@
 /* Kutub Khana: names and links only. Every link is a Rekhta e-book page found by search; no book text is stored in the app.
    One entry per book (no separate volumes). Fields: [category, title, short description, url] */
-window.BOOK_CATS = { all: 'سب', had: 'احادیث', mod: 'مودودی', qt: 'سید قطب', km: 'خرم مراد', is: 'اصلاحی' };
-window.BOOK_AUTH = { had: 'کتبِ حدیث', mod: 'مولانا ابوالاعلیٰ مودودیؒ', qt: 'سید قطب شہیدؒ', km: 'خرم مرادؒ', is: 'مولانا امین احسن اصلاحیؒ' };
+window.BOOK_CATS = { all: 'سب', had: 'احادیث', mod: 'مودودی رحمہ اللہ', qt: 'سید قطب رحمہ اللہ', km: 'خرم مراد رحمہ اللہ', is: 'اصلاحی رحمہ اللہ' };
+window.BOOK_AUTH = { had: 'کتبِ حدیث', mod: 'مولانا ابوالاعلیٰ مودودی رحمہ اللہ', qt: 'سید قطب شہید رحمہ اللہ', km: 'خرم مراد رحمہ اللہ', is: 'مولانا امین احسن اصلاحی رحمہ اللہ' };
 (function () {
   var R = 'https://www.rekhta.org/ebooks/detail/';
   window.BOOKS = [
-    ['had', 'صحیح بخاری', 'امام بخاریؒ · صحیح ترین احادیث کا مجموعہ', R + 'saheeh-ul-bukhari-hazrat-imam-bukhari-ebooks'],
-    ['had', 'صحیح مسلم', 'امام مسلمؒ · صحیح احادیث کا مجموعہ (اردو)', R + 'saheeh-muslim-sharif-kamil-agha-rafeeq-bulandshahri-ebooks'],
-    ['had', 'موطا امام مالک', 'امام مالکؒ · حدیث و فقہ کا قدیم مجموعہ', R + 'muatta-imam-malik-imam-malik-ebooks-1'],
-    ['had', 'ریاض الصالحین', 'امام نوویؒ · اخلاق و عبادات سے متعلق منتخب احادیث', R + 'riyaz-us-saliheen-aboo-zakariyya-yahya-bin-ali-ebooks'],
+    ['had', 'صحیح بخاری', 'امام بخاری رحمہ اللہ · صحیح ترین احادیث کا مجموعہ', R + 'saheeh-ul-bukhari-hazrat-imam-bukhari-ebooks'],
+    ['had', 'صحیح مسلم', 'امام مسلم رحمہ اللہ · صحیح احادیث کا مجموعہ (اردو)', R + 'saheeh-muslim-sharif-kamil-agha-rafeeq-bulandshahri-ebooks'],
+    ['had', 'موطا امام مالک', 'امام مالک رحمہ اللہ · حدیث و فقہ کا قدیم مجموعہ', R + 'muatta-imam-malik-imam-malik-ebooks-1'],
+    ['had', 'ریاض الصالحین', 'امام نووی رحمہ اللہ · اخلاق و عبادات سے متعلق منتخب احادیث', R + 'riyaz-us-saliheen-aboo-zakariyya-yahya-bin-ali-ebooks'],
 
     ['mod', 'تفہیم القرآن', 'قرآن کا اردو ترجمہ اور تفسیر', R + 'tafheem-ul-quran-maulana-abul-aala-maududi-ebooks'],
     ['mod', 'خطبات', 'ایمان، نماز، روزہ، زکوٰۃ اور حج کی حقیقت', R + 'khutbat-maulana-abul-aala-maududi-ebooks'],

@@ -1,7 +1,7 @@
 /* Naat and salam: classical texts whose authors died long ago (public domain). Arabic items include an Urdu meaning.
    To add a recording, put the mp3 in the naat/ folder and set audio: 'naat/<file>.mp3' on the entry. */
 window.NAATS = [
-  { id: 'mustafa', t: 'مصطفیٰ جانِ رحمت پہ لاکھوں سلام', poet: 'امام احمد رضا خان بریلوی', kind: 'سلام', audio: null, v: [
+  { id: 'mustafa', t: 'مصطفیٰ جانِ رحمت پہ لاکھوں سلام', poet: 'امام احمد رضا خان بریلوی رحمہ اللہ', kind: 'سلام', audio: null, v: [
     ['مصطفیٰ جانِ رحمت پہ لاکھوں سلام', 'شمعِ بزمِ ہدایت پہ لاکھوں سلام'],
     ['شہریارِ ارم تاجدارِ حرم', 'نوبہارِ شفاعت پہ لاکھوں سلام'],
     ['وہ دہن جس کی ہر بات وحیِ خدا', 'چشمۂ علم و حکمت پہ لاکھوں سلام'],
@@ -9,16 +9,16 @@ window.NAATS = [
     ['جس طرف اٹھ گئی دم میں دم آ گیا', 'اس نگاہِ عنایت پہ لاکھوں سلام'],
     ['کل جہاں ملک اور جو کی روٹی غذا', 'اس شکمِ قناعت پہ لاکھوں سلام']
   ] },
-  { id: 'lam-yati', t: 'لم یات نظیرک فی نظر', poet: 'امام احمد رضا خان بریلوی', kind: 'نعت', audio: null, v: [
+  { id: 'lam-yati', t: 'لم یات نظیرک فی نظر', poet: 'امام احمد رضا خان بریلوی رحمہ اللہ', kind: 'نعت', audio: null, v: [
     ['لَمْ یَاتِ نَظِیْرُکَ فِیْ نَظَرٍ مِثْلِ تو نہ شد پیدا جانا', 'جگ راج کو تاج تورے سر سوہے تجھ کو شہ دوسرا جانا'],
     ['اَلْبَحْرُ عَلَا وَالْمَوْجُ طَغٰی من بے کس و طوفاں ہوش ربا', 'منجدھار میں ہوں بگڑی ہے ہوا موری نیا پار لگا جانا']
   ] },
-  { id: 'hali', t: 'وہ نبیوں میں رحمت لقب پانے والا', poet: 'الطاف حسین حالیؔ', kind: 'نعت', audio: null, v: [
+  { id: 'hali', t: 'وہ نبیوں میں رحمت لقب پانے والا', poet: 'الطاف حسین حالیؔ رحمہ اللہ', kind: 'نعت', audio: null, v: [
     ['وہ نبیوں میں رحمت لقب پانے والا', 'مرادیں غریبوں کی بر لانے والا'],
     ['مصیبت میں غیروں کے کام آنے والا', 'وہ اپنے پرائے کا غم کھانے والا'],
     ['فقیروں کا ملجا ضعیفوں کا ماویٰ', 'یتیموں کا والی غلاموں کا مولیٰ']
   ] },
-  { id: 'iqbal', t: 'وہ دانائے سبل، ختم الرسل', poet: 'علامہ محمد اقبالؔ', kind: 'نعتیہ اشعار', audio: null, v: [
+  { id: 'iqbal', t: 'وہ دانائے سبل، ختم الرسل', poet: 'علامہ محمد اقبالؔ رحمہ اللہ', kind: 'نعتیہ اشعار', audio: null, v: [
     ['وہ دانائے سبل، ختم الرسل، مولائے کل جس نے', 'غبارِ راہ کو بخشا فروغِ وادیٔ سینا'],
     ['نگاہِ عشق و مستی میں وہی اول، وہی آخر', 'وہی قرآں، وہی فرقاں، وہی یٰسیں، وہی طٰہٰ']
   ] },
@@ -26,7 +26,7 @@ window.NAATS = [
     ['وَأَحْسَنُ مِنْكَ لَمْ تَرَ قَطُّ عَيْنِي', 'وَأَجْمَلُ مِنْكَ لَمْ تَلِدِ النِّسَاءُ'],
     ['خُلِقْتَ مُبَرَّأً مِنْ كُلِّ عَيْبٍ', 'كَأَنَّكَ قَدْ خُلِقْتَ كَمَا تَشَاءُ']
   ], m: ['آپ ﷺ سے حسین تر کو میری آنکھ نے کبھی نہیں دیکھا، اور آپ ﷺ سے زیادہ جمیل کو کسی ماں نے نہیں جنا۔', 'آپ ﷺ ہر عیب سے پاک پیدا کیے گئے، گویا آپ ﷺ کو ویسا ہی بنایا گیا جیسا آپ نے چاہا۔'] },
-  { id: 'burda', t: 'مَوْلَايَ صَلِّ وَسَلِّمْ (قصیدہ بردہ سے)', poet: 'امام بوصیریؒ', kind: 'قصیدہ (عربی)', audio: null, v: [
+  { id: 'burda', t: 'مَوْلَايَ صَلِّ وَسَلِّمْ (قصیدہ بردہ سے)', poet: 'امام بوصیری رحمہ اللہ', kind: 'قصیدہ (عربی)', audio: null, v: [
     ['مَوْلَايَ صَلِّ وَسَلِّمْ دَائِمًا أَبَدًا', 'عَلَى حَبِيبِكَ خَيْرِ الْخَلْقِ كُلِّهِمِ'],
     ['مُحَمَّدٌ سَيِّدُ الْكَوْنَيْنِ وَالثَّقَلَيْنِ', 'وَالْفَرِيقَيْنِ مِنْ عُرْبٍ وَمِنْ عَجَمِ'],
     ['هُوَ الْحَبِيبُ الَّذِي تُرْجَى شَفَاعَتُهُ', 'لِكُلِّ هَوْلٍ مِنَ الْأَهْوَالِ مُقْتَحِمِ']
@@ -42,12 +42,12 @@ window.NAATS = [
   { id: 'habib', t: 'اے حبیبِ خدا', poet: '', kind: 'نعت', audio: 'naat/habib.ogg', v: [] },
   { id: 'aankh', t: 'آنکھ اٹھے تیرے لیے', poet: '', kind: 'نعت', audio: 'naat/aankh.ogg', v: [] },
   { id: 'azan', t: 'آتی ہے ہر اذاں سے', poet: '', kind: 'نعت', audio: 'naat/azan.ogg', v: [] },
-  { id: 'makkah', t: 'مکہ میں ہے دل', poet: 'مظفر وارثی', kind: 'نعت', audio: 'naat/makkah.ogg', v: [] },
-  { id: 'haq', t: 'حق موجود محمد ﷺ', poet: 'مظفر وارثی', kind: 'نعت', audio: 'naat/haq.ogg', v: [] },
-  { id: 'hayya', t: 'حیّ علیٰ خیر العمل', poet: 'مظفر وارثی', kind: 'نعت', audio: 'naat/hayya.ogg', v: [] },
-  { id: 'ilm', t: 'علمِ محمد ﷺ عدلِ محمد ﷺ', poet: 'مظفر وارثی', kind: 'نعت', audio: 'naat/ilm.ogg', v: [] },
-  { id: 'chale', t: 'چلے نہ ایمان ایک قدم', poet: 'مظفر وارثی', kind: 'نعت', audio: 'naat/chale.ogg', v: [] },
-  { id: 'jehal', t: 'Jehal Ka Sar Dare Iblak', poet: 'مظفر وارثی', kind: 'نعت', audio: 'naat/jehal.ogg', v: [] },
+  { id: 'makkah', t: 'مکہ میں ہے دل', poet: 'مظفر وارثی رحمہ اللہ', kind: 'نعت', audio: 'naat/makkah.ogg', v: [] },
+  { id: 'haq', t: 'حق موجود محمد ﷺ', poet: 'مظفر وارثی رحمہ اللہ', kind: 'نعت', audio: 'naat/haq.ogg', v: [] },
+  { id: 'hayya', t: 'حیّ علیٰ خیر العمل', poet: 'مظفر وارثی رحمہ اللہ', kind: 'نعت', audio: 'naat/hayya.ogg', v: [] },
+  { id: 'ilm', t: 'علمِ محمد ﷺ عدلِ محمد ﷺ', poet: 'مظفر وارثی رحمہ اللہ', kind: 'نعت', audio: 'naat/ilm.ogg', v: [] },
+  { id: 'chale', t: 'چلے نہ ایمان ایک قدم', poet: 'مظفر وارثی رحمہ اللہ', kind: 'نعت', audio: 'naat/chale.ogg', v: [] },
+  { id: 'jehal', t: 'Jehal Ka Sar Dare Iblak', poet: 'مظفر وارثی رحمہ اللہ', kind: 'نعت', audio: 'naat/jehal.ogg', v: [] },
   { id: 'huzoor', t: 'حضور ایسا کوئی انتظام ہو جائے', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/huzoor.ogg', v: [] },
   { id: 'faslon', t: 'فاصلوں کو تکلف ہے ہم سے اگر', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/faslon.ogg', v: [] },
   { id: 'zahe', t: 'زہے مقدر حضور حق سے', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/zahe.ogg', v: [] },
@@ -58,7 +58,7 @@ window.NAATS = [
   { id: 'drv-naat5', t: 'نعت ۵', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1rg5eU_gfGJ93CnvOfVGaDSAAud8hOaY6&export=download', drive: true, v: [] },
   { id: 'drv-naat6', t: 'نعت ۶', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1G65fKJOTlyl-xLlfUDvuLJ8lrTl4uqnE&export=download', drive: true, v: [] },
   { id: 'drv-naat7', t: 'نعت ۷', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1DR5gOM9h5GLtEAwmIYZQPpwyHNO-BrKH&export=download', drive: true, v: [] },
-  { id: 'hamd1', t: 'اے خدا ذات کا اپنی', poet: 'مظفر وارثی', kind: 'حمد', audio: 'naat/hamd1.ogg', v: [] },
-  { id: 'hamd2', t: 'اے ہمارے خدا تو ہے', poet: 'مظفر وارثی', kind: 'حمد', audio: 'naat/hamd2.ogg', v: [] },
-  { id: 'hamd3', t: 'اے خدا اے خدا', poet: 'مظفر وارثی', kind: 'حمد', audio: 'naat/hamd3.ogg', v: [] }
+  { id: 'hamd1', t: 'اے خدا ذات کا اپنی', poet: 'مظفر وارثی رحمہ اللہ', kind: 'حمد', audio: 'naat/hamd1.ogg', v: [] },
+  { id: 'hamd2', t: 'اے ہمارے خدا تو ہے', poet: 'مظفر وارثی رحمہ اللہ', kind: 'حمد', audio: 'naat/hamd2.ogg', v: [] },
+  { id: 'hamd3', t: 'اے خدا اے خدا', poet: 'مظفر وارثی رحمہ اللہ', kind: 'حمد', audio: 'naat/hamd3.ogg', v: [] }
 ];
