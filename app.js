@@ -10,7 +10,6 @@
   function ur(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[+d]; }); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   function store(key, val) {
@@ -30,12 +29,25 @@
   var ICON_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   /* ---------- state ---------- */
+  function deviceTz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }
+  /* Pakistan, India and Bangladesh usually start the month a day after Saudi Arabia; elsewhere no shift.
+     Written once so the other parts of the app (daily.js, extras.js) read the same value. */
+  if (typeof store('hoff') !== 'number') store('hoff', /Karachi|Kolkata|Calcutta|Dhaka|Kabul/.test(deviceTz()) ? -1 : 0);
   var state = {
     tab: 'home',
-    loc: store('loc') || { name: CITIES[0].name, lat: CITIES[0].lat, lng: CITIES[0].lng, src: 'default' },
+    loc: store('loc') || (function () {
+      var z = deviceTz(), c = CITIES[0];
+      if (z && !/Karachi/.test(z)) { var m = CITIES.filter(function (x) { return x.tz === z; })[0]; if (m) c = m; }
+      return { name: c.name, lat: c.lat, lng: c.lng, tz: c.tz, method: c.method, src: 'default' };
+    })(),
     asr: store('asr') === 1 ? 1 : 2,
-    hoff: typeof store('hoff') === 'number' ? store('hoff') : -1
+    hoff: typeof store('hoff') === 'number' ? store('hoff') : 0,
+    highLat: store('highLat') || 'angle',
+    adj: store('padj') || {}
   };
+  state.method = store('method') || state.loc.method || Core.methodForTz(state.loc.tz || deviceTz());
+  /* Clock zone of the chosen place when it differs from the phone's, otherwise null. */
+  function locTz() { var z = state.loc.tz; return z && z !== deviceTz() && Core.tzOffset(z, 2026, 1, 1) != null ? z : null; }
   var cal = { y: 0, m: 0 };
 
   /* ---------- toast ---------- */
@@ -79,6 +91,7 @@
   function setLoc(l) {
     state.loc = l;
     store('loc', l);
+    if (!store('method')) state.method = l.method || Core.methodForTz(l.tz || deviceTz());
     $$('.locname').forEach(function (el) { el.textContent = l.name; });
     renderQibla();
     renderPrayer();
@@ -89,20 +102,39 @@
     if (!navigator.geolocation) { if (!silent) toast('اس براؤزر میں لوکیشن دستیاب نہیں۔ شہر چنیں۔'); return; }
     navigator.geolocation.getCurrentPosition(function (pos) {
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
-      var c = nearestCity(lat, lng);
-      setLoc({ name: c ? c.name : 'آپ کا مقام', lat: lat, lng: lng, src: 'gps' });
+      var c = nearestCity(lat, lng), z = deviceTz();
+      setLoc({ name: c ? c.name : 'آپ کا مقام', lat: lat, lng: lng, tz: z || (c && c.tz), method: c && c.tz === z ? c.method : null, src: 'gps' });
       if (!silent) toast('مقام مل گیا');
     }, function () {
       if (!silent) toast('لوکیشن کی اجازت نہیں ملی۔ شہر چنیں۔');
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
   }
 
-  function openSheet() {
-    var list = $('#cityList');
-    list.innerHTML = CITIES.map(function (c, i) {
+  function cityRows(q) {
+    q = String(q || '').trim().toLowerCase();
+    var groups = {}, order = [];
+    CITIES.forEach(function (c, i) {
+      if (q && (c.name + ' ' + (c.en || '') + ' ' + (c.cu || '') + ' ' + (c.ce || '')).toLowerCase().indexOf(q) < 0) return;
+      var g = c.cu || 'پاکستان';
+      if (!groups[g]) { groups[g] = []; order.push(g); }
       var cur = state.loc.src !== 'gps' && state.loc.name === c.name;
-      return '<button class="city" data-i="' + i + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + c.name + '</span>' + (cur ? ICON_CHECK : '') + '</button>';
-    }).join('');
+      groups[g].push('<button class="city" data-i="' + i + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + c.name +
+        (c.en ? ' <small class="cen">' + c.en + '</small>' : '') + '</span>' + (cur ? ICON_CHECK : '') + '</button>');
+    });
+    if (!order.length) return '<div class="empty">کوئی شہر نہیں ملا۔ GPS استعمال کریں۔</div>';
+    return order.map(function (g) { return '<div class="cgrp">' + g + '</div>' + groups[g].join(''); }).join('');
+  }
+  function openSheet() {
+    var list = $('#cityList'), s = $('#citySearch');
+    if (!s) {
+      s = document.createElement('input');
+      s.id = 'citySearch'; s.type = 'search'; s.placeholder = 'شہر تلاش کریں / Search city';
+      s.setAttribute('aria-label', 'شہر تلاش کریں');
+      list.parentNode.insertBefore(s, list);
+      s.addEventListener('input', function () { list.innerHTML = cityRows(s.value); });
+    }
+    s.value = '';
+    list.innerHTML = cityRows('');
     $('#sheet').hidden = false;
   }
   function closeSheet() { $('#sheet').hidden = true; }
@@ -116,7 +148,7 @@
     var b = e.target.closest('.city');
     if (!b) return;
     var c = CITIES[+b.dataset.i];
-    setLoc({ name: c.name, lat: c.lat, lng: c.lng, src: 'city' });
+    setLoc({ name: c.name, lat: c.lat, lng: c.lng, tz: c.tz, method: c.method, src: 'city' });
     closeSheet();
   });
 
@@ -221,9 +253,14 @@
 
   function dayTimes(date) {
     var y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
-    var tz = -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60;
-    var t = Core.computeTimes(y, m, d, state.loc.lat, state.loc.lng, tz, { asrFactor: state.asr });
-    var base = new Date(y, m - 1, d).getTime(), o = {}, ok = true;
+    var z = locTz(), tz = z ? Core.tzOffset(z, y, m, d) : null;
+    if (tz == null) { z = null; tz = -new Date(y, m - 1, d, 12).getTimezoneOffset() / 60; }
+    var hd = Core.hijriFromDayNum(Core.dayNumOf(y, m, d), state.hoff);
+    var t = Core.computeTimes(y, m, d, state.loc.lat, state.loc.lng, tz, {
+      asrFactor: state.asr, method: state.method, highLat: state.highLat, adj: state.adj, ramadan: !!(hd && hd.m === 9)
+    });
+    /* times are hours on the place's clock; turn them into real moments */
+    var base = z ? Date.UTC(y, m - 1, d) - tz * 3600000 : new Date(y, m - 1, d).getTime(), o = {}, ok = true;
     Object.keys(t).forEach(function (k) {
       if (!isFinite(t[k])) ok = false;
       o[k] = new Date(base + Math.round(t[k] * 3600000));
@@ -231,8 +268,20 @@
     return ok ? o : null;
   }
 
+  function clockHM(d) {
+    var z = locTz();
+    if (z) {
+      try {
+        var o = {};
+        new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', hour: 'numeric', minute: 'numeric' }).formatToParts(d)
+          .forEach(function (x) { o[x.type] = +x.value; });
+        return [o.hour % 24, o.minute];
+      } catch (e) { /* fall back to the phone clock */ }
+    }
+    return [d.getHours(), d.getMinutes()];
+  }
   function clock(d) {
-    var h = d.getHours(), m = d.getMinutes();
+    var hm = clockHM(d), h = hm[0], m = hm[1];
     var per = h < 4 ? 'رات' : h < 12 ? 'صبح' : h < 15 ? 'دوپہر' : h < 17 ? 'سہ پہر' : h < 19 ? 'شام' : 'رات';
     return { t: ur(h % 12 || 12) + ':' + ur(pad2(m)), p: per };
   }
@@ -291,8 +340,127 @@
       $('#nPer').textContent = nc.p;
     }
     renderSehri();
+    paintMethodNote();
     tickPrayer();
   }
+
+  /* ---------- calculation method (international) ---------- */
+  var HL = [['angle', 'زاویے کے تناسب سے'], ['mid', 'آدھی رات'], ['seventh', 'رات کا ساتواں حصہ']];
+  function methodText() {
+    var M = Core.METHODS[state.method] || Core.METHODS.karachi;
+    var a = 'فجر ' + ur(M.fajr) + '° · عشاء ' + (M.ishaMin ? ur(M.ishaMin) + ' منٹ بعد' : ur(M.isha) + '°');
+    return { name: M.ur, en: M.en, angles: a };
+  }
+  function paintMethodNote() {
+    var el = $('#pNote'); if (!el) return;
+    var m = methodText(), z = locTz();
+    el.innerHTML = '<button class="mrow" data-method><span><small>طریقۂ حساب · Method</small><b>' + m.name + '</b><i>' + m.en + ' · ' + m.angles + '</i></span><em>تبدیل کریں</em></button>' +
+      (z ? '<span class="mtz">اوقات ' + state.loc.name + ' کے مقامی وقت میں ہیں۔</span>' : '') +
+      'اوقات حساب سے نکلتے ہیں، احتیاطاً مقامی مسجد یا جنتری سے ملا لیں۔';
+  }
+  function applyTimes() { renderPrayer(); scheduleReminders(); if (window.TaqweemExtras && window.TaqweemExtras.paintHome) { try { window.TaqweemExtras.paintHome(); } catch (e) { /* ignore */ } } }
+  var mov = null;
+  function openMethod() {
+    if (!mov) {
+      mov = document.createElement('div'); mov.id = 'xmethod'; mov.className = 'xov';
+      ($('#app') || document.body).appendChild(mov);
+      mov.addEventListener('click', function (e) {
+        var b;
+        if (e.target.closest('[data-tb]')) { mov.hidden = true; return; }
+        if ((b = e.target.closest('[data-m]'))) {
+          if (b.dataset.m === 'auto') { store('method', null); state.method = state.loc.method || Core.methodForTz(state.loc.tz || deviceTz()); }
+          else { state.method = b.dataset.m; store('method', state.method); }
+          applyTimes(); paint(); toast('طریقہ: ' + methodText().name); return;
+        }
+        if ((b = e.target.closest('[data-hl]'))) { state.highLat = b.dataset.hl; store('highLat', state.highLat); applyTimes(); paint(); return; }
+        if ((b = e.target.closest('[data-adj]'))) {
+          var k = b.dataset.adj, v = (+state.adj[k] || 0) + (+b.dataset.d);
+          v = Math.max(-30, Math.min(30, v)); if (v) state.adj[k] = v; else delete state.adj[k];
+          store('padj', state.adj); applyTimes(); paint(); return;
+        }
+        if (e.target.closest('[data-adjreset]')) { state.adj = {}; store('padj', {}); applyTimes(); paint(); }
+      });
+    }
+    function paint() {
+      var manual = !!store('method'), sc = $('.hl', mov), top = sc ? sc.scrollTop : 0;
+      var t = dayTimes(new Date());
+      mov.innerHTML = '<button class="back" data-tb aria-label="واپس">→ واپس</button><div class="hl">' +
+        '<h1 class="xh1">طریقۂ حساب <small>Calculation method</small></h1>' +
+        '<p class="xp">دنیا کے مختلف ممالک میں فجر اور عشاء کا وقت مختلف زاویوں سے نکالا جاتا ہے۔ اپنے ملک یا مسجد کا طریقہ چنیں۔</p>' +
+        '<button class="mopt' + (!manual ? ' on' : '') + '" data-m="auto"><b>خودکار (مقام کے مطابق)</b><i>Automatic, by location</i></button>' +
+        Core.METHOD_ORDER.map(function (k) {
+          var M = Core.METHODS[k], on = manual && state.method === k;
+          return '<button class="mopt' + (on ? ' on' : '') + '" data-m="' + k + '"><b>' + M.ur + '</b><i>' + M.en + ' · Fajr ' + M.fajr + '° · Isha ' + (M.ishaMin ? M.ishaMin + ' min' : M.isha + '°') + '</i></button>';
+        }).join('') +
+        '<h2 class="xh2">شمالی ممالک (برطانیہ، یورپ، کینیڈا)</h2><p class="xp">گرمیوں میں جہاں رات بہت چھوٹی ہو، وہاں فجر اور عشاء اس اصول سے نکلیں گے:</p>' +
+        '<div class="seg wrap">' + HL.map(function (h) { return '<button data-hl="' + h[0] + '" aria-pressed="' + (state.highLat === h[0]) + '">' + h[1] + '</button>'; }).join('') + '</div>' +
+        '<h2 class="xh2">منٹوں میں درستگی</h2><p class="xp">اگر آپ کی مسجد کا وقت چند منٹ مختلف ہو تو یہاں برابر کر لیں۔</p>' +
+        PRAYERS.map(function (p) {
+          var v = +state.adj[p[0]] || 0, at = t && t[p[0]] ? clock(t[p[0]]) : null;
+          return '<div class="adjrow"><span>' + p[1] + (at ? ' <small>' + at.t + '</small>' : '') + '</span><span class="ctl"><button class="round" data-adj="' + p[0] + '" data-d="-1" aria-label="ایک منٹ کم">−</button><b>' + (v > 0 ? '+' : v < 0 ? '−' : '') + ur(Math.abs(v)) + '</b><button class="round" data-adj="' + p[0] + '" data-d="1" aria-label="ایک منٹ زیادہ">+</button></span></div>';
+        }).join('') +
+        '<button class="btn ghost" data-adjreset style="margin-top:12px">درستگی صفر کریں</button></div>';
+      var sc2 = $('.hl', mov); if (sc2) sc2.scrollTop = top;
+    }
+    paint(); mov.hidden = false;
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-method]')) openMethod(); });
+
+  /* ---------- monthly prayer timetable ---------- */
+  var tov = null, tmon = null;
+  function openTimetable() {
+    var n = new Date();
+    tmon = { y: n.getFullYear(), m: n.getMonth() };
+    if (!tov) {
+      tov = document.createElement('div'); tov.id = 'xtimes'; tov.className = 'xov';
+      ($('#app') || document.body).appendChild(tov);
+      tov.addEventListener('click', function (e) {
+        if (e.target.closest('[data-tb]')) { tov.hidden = true; return; }
+        var b = e.target.closest('[data-tm]');
+        if (b) { var d = new Date(tmon.y, tmon.m + (+b.dataset.tm), 1); tmon = { y: d.getFullYear(), m: d.getMonth() }; paintT(); return; }
+        if (e.target.closest('[data-tshare]')) shareTimetable();
+      });
+    }
+    paintT(); tov.hidden = false;
+  }
+  function monthRows() {
+    var days = new Date(tmon.y, tmon.m + 1, 0).getDate(), rows = [];
+    for (var d = 1; d <= days; d++) {
+      var dt = new Date(tmon.y, tmon.m, d), t = dayTimes(dt);
+      var h = Core.hijriFromDayNum(Core.dayNumOf(tmon.y, tmon.m + 1, d), state.hoff);
+      rows.push({ d: d, wd: dt.getDay(), h: h, t: t });
+    }
+    return rows;
+  }
+  function hhmm(x) { var hm = clockHM(x); return pad2(hm[0]) + ':' + pad2(hm[1]); }
+  function paintT() {
+    var now = new Date(), rows = monthRows(), keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    var head = ['تاریخ', 'فجر', 'طلوع', 'ظہر', 'عصر', 'مغرب', 'عشاء'];
+    tov.innerHTML = '<button class="back" data-tb aria-label="واپس">→ واپس</button><div class="hl">' +
+      '<h1 class="xh1">ماہانہ اوقاتِ نماز <small>' + state.loc.name + ' · ' + methodText().name + '</small></h1>' +
+      '<div class="mnav"><button class="round" data-tm="-1" aria-label="پچھلا مہینہ">›</button><div class="t"><b>' + Data.GREG_MONTHS[tmon.m] + ' ' + ur(tmon.y) + '</b></div><button class="round" data-tm="1" aria-label="اگلا مہینہ">‹</button></div>' +
+      '<div class="ttwrap"><table class="ttab"><thead><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) {
+        var today = tmon.y === now.getFullYear() && tmon.m === now.getMonth() && r.d === now.getDate();
+        return '<tr class="' + (today ? 'today' : '') + (r.wd === 5 ? ' fri' : '') + '"><td><b>' + ur(r.d) + '</b><small>' + (r.h ? ur(r.h.d) + ' ' + Data.HIJRI_MONTHS[r.h.m - 1] : '') + '</small></td>' +
+          keys.map(function (k) { return '<td>' + (r.t ? ur(hhmm(r.t[k])) : '—') + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<button class="btn" data-tshare style="margin-top:12px">📤 جدول شیئر کریں</button>' +
+      '<p class="hint">اوقات ۲۴ گھنٹے کی گھڑی میں ہیں۔ جمعہ کی قطار نمایاں ہے۔</p></div>';
+    var tr = $('tr.today', tov), wr = $('.ttwrap', tov); if (tr && wr) setTimeout(function () { wr.scrollTop = Math.max(0, tr.offsetTop - wr.clientHeight / 2); }, 30);
+  }
+  function shareTimetable() {
+    var rows = monthRows(), keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    var txt = 'اوقاتِ نماز — ' + state.loc.name + ' — ' + Data.GREG_MONTHS[tmon.m] + ' ' + tmon.y + '\n' + methodText().en + '\n' +
+      'Date | Fajr | Sunrise | Dhuhr | Asr | Maghrib | Isha\n' +
+      rows.map(function (r) { return r.d + ' | ' + (r.t ? keys.map(function (k) { return hhmm(r.t[k]); }).join(' | ') : '-'); }).join('\n') + '\n\nتقویم · Taqweem';
+    var C = window.Capacitor, S = C && C.Plugins && C.Plugins.Share;
+    if (S && C.isNativePlatform && C.isNativePlatform()) { S.share({ title: 'اوقاتِ نماز', text: txt }).catch(function () { /* cancelled */ }); return; }
+    if (navigator.share) { navigator.share({ title: 'اوقاتِ نماز', text: txt }).catch(function () { /* cancelled */ }); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast('جدول کاپی ہو گیا'); }, function () { toast('شیئر نہیں ہو سکا'); });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-ttable]')) openTimetable(); });
+  window.TaqweemTimes = { method: openMethod, timetable: openTimetable, dayTimes: dayTimes, clock: clock, state: state };
 
   function tickPrayer() {
     var now = new Date();

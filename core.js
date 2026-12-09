@@ -55,9 +55,13 @@
      opts: fajrAngle (18), ishaAngle (18), asrFactor (1 Shafi, 2 Hanafi). */
   function computeTimes(year, month, day, lat, lng, tz, opts) {
     opts = opts || {};
-    var fajrAngle = opts.fajrAngle == null ? 18 : opts.fajrAngle;
-    var ishaAngle = opts.ishaAngle == null ? 18 : opts.ishaAngle;
+    var M = METHODS[opts.method] || null;
+    var fajrAngle = opts.fajrAngle != null ? opts.fajrAngle : (M ? M.fajr : 18);
+    var ishaAngle = opts.ishaAngle != null ? opts.ishaAngle : (M && M.isha != null ? M.isha : 18);
+    var ishaMin = M && M.ishaMin ? M.ishaMin + (opts.ramadan && M.ramadanExtra ? M.ramadanExtra : 0) : null;
+    var maghribAngle = M && M.maghrib ? M.maghrib : null;
     var asrFactor = opts.asrFactor || 2;
+    var highLat = opts.highLat || 'angle';
     var riseSet = 0.833;
     var jd = julian(year, month, day) - lng / (15 * 24);
 
@@ -84,17 +88,78 @@
       sunset: sunAngleTime(riseSet, t.sunset, false),
       isha: sunAngleTime(ishaAngle, t.isha, false)
     };
+    var maghrib = maghribAngle ? sunAngleTime(maghribAngle, t.sunset, false) : r.sunset;
+    if (ishaMin != null) r.isha = maghrib + ishaMin / 60;
+    /* High latitudes (UK, Scandinavia, Canada in summer): twilight may never end, so Fajr/Isha
+       are limited to a portion of the night instead of returning no time. */
+    if (highLat !== 'none' && isFinite(r.sunrise) && isFinite(r.sunset)) {
+      var night = 24 - (r.sunset - r.sunrise);
+      var part = function (a) { return highLat === 'mid' ? 0.5 : highLat === 'seventh' ? 1 / 7 : a / 60; };
+      var fp = part(fajrAngle) * night;
+      if (!isFinite(r.fajr) || r.sunrise - r.fajr > fp) r.fajr = r.sunrise - fp;
+      if (ishaMin == null) {
+        var ip = part(ishaAngle) * night;
+        if (!isFinite(r.isha) || r.isha - r.sunset > ip) r.isha = r.sunset + ip;
+      }
+    }
     var shift = tz - lng / 15;
     var out = {
       fajr: r.fajr + shift,
       sunrise: r.sunrise + shift,
       dhuhr: r.dhuhr + shift,
       asr: r.asr + shift,
-      maghrib: r.sunset + shift,
+      maghrib: maghrib + shift,
       isha: r.isha + shift
     };
-    Object.keys(out).forEach(function (k) { out[k] = Math.round(out[k] * 60) / 60; });
+    var adj = opts.adj || {};
+    Object.keys(out).forEach(function (k) { out[k] = Math.round(out[k] * 60 + (+adj[k] || 0)) / 60; });
     return out;
+  }
+
+  /* ---------- Calculation methods used around the world ---------- */
+  var METHODS = {
+    karachi: { fajr: 18, isha: 18, ur: 'جامعہ علومِ اسلامیہ کراچی', en: 'Univ. of Islamic Sciences, Karachi' },
+    mwl: { fajr: 18, isha: 17, ur: 'مسلم ورلڈ لیگ', en: 'Muslim World League' },
+    isna: { fajr: 15, isha: 15, ur: 'اسنا (شمالی امریکہ)', en: 'ISNA (North America)' },
+    makkah: { fajr: 18.5, ishaMin: 90, ramadanExtra: 30, ur: 'ام القریٰ، مکہ مکرمہ', en: 'Umm al-Qura, Makkah' },
+    egypt: { fajr: 19.5, isha: 17.5, ur: 'مصری جنرل اتھارٹی', en: 'Egyptian General Authority' },
+    dubai: { fajr: 18.2, isha: 18.2, ur: 'دبئی / امارات', en: 'Dubai (UAE)' },
+    qatar: { fajr: 18, ishaMin: 90, ur: 'قطر', en: 'Qatar' },
+    kuwait: { fajr: 18, isha: 17.5, ur: 'کویت', en: 'Kuwait' },
+    singapore: { fajr: 20, isha: 18, ur: 'سنگاپور، ملائیشیا، انڈونیشیا', en: 'Singapore / Malaysia / Indonesia' },
+    turkey: { fajr: 18, isha: 17, ur: 'دیانت، ترکی', en: 'Diyanet, Turkey' },
+    tehran: { fajr: 17.7, isha: 14, maghrib: 4.5, ur: 'تہران (فقہ جعفریہ)', en: 'Tehran (Jafari)' },
+    france: { fajr: 12, isha: 12, ur: 'فرانس (UOIF ۱۲°)', en: 'France (UOIF 12°)' },
+    russia: { fajr: 16, isha: 15, ur: 'روس', en: 'Russia' }
+  };
+  var METHOD_ORDER = ['karachi', 'mwl', 'isna', 'makkah', 'egypt', 'dubai', 'qatar', 'kuwait', 'singapore', 'turkey', 'tehran', 'france', 'russia'];
+
+  /* Best default method for an IANA time zone (used for GPS locations). */
+  function methodForTz(tz) {
+    tz = String(tz || '');
+    var map = {
+      'Asia/Karachi': 'karachi', 'Asia/Kolkata': 'karachi', 'Asia/Calcutta': 'karachi', 'Asia/Dhaka': 'karachi', 'Asia/Kabul': 'karachi',
+      'Asia/Riyadh': 'makkah', 'Asia/Aden': 'makkah', 'Asia/Bahrain': 'makkah', 'Asia/Dubai': 'dubai', 'Asia/Muscat': 'dubai',
+      'Asia/Qatar': 'qatar', 'Asia/Kuwait': 'kuwait', 'Africa/Cairo': 'egypt', 'Africa/Khartoum': 'egypt', 'Asia/Amman': 'egypt',
+      'Asia/Damascus': 'egypt', 'Asia/Beirut': 'egypt', 'Africa/Tripoli': 'egypt', 'Asia/Baghdad': 'mwl', 'Asia/Tehran': 'tehran',
+      'Europe/Istanbul': 'turkey', 'Asia/Istanbul': 'turkey', 'Asia/Singapore': 'singapore', 'Asia/Kuala_Lumpur': 'singapore',
+      'Asia/Jakarta': 'singapore', 'Asia/Makassar': 'singapore', 'Asia/Brunei': 'singapore', 'Europe/Paris': 'france',
+      'Europe/Moscow': 'russia', 'Europe/Kazan': 'russia'
+    };
+    if (map[tz]) return map[tz];
+    if (/^America\//.test(tz) || /^Canada\//.test(tz) || /^US\//.test(tz)) return 'isna';
+    return 'mwl';
+  }
+
+  /* Hours east of UTC for an IANA zone on a given date (handles summer time). */
+  function tzOffset(tz, y, m, d) {
+    try {
+      var at = Date.UTC(y, m - 1, d, 12);
+      var p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(at));
+      var o = {};
+      p.forEach(function (x) { o[x.type] = +x.value; });
+      return (Date.UTC(o.year, o.month - 1, o.day, o.hour % 24, o.minute) - at) / 3600000;
+    } catch (e) { return null; }
   }
 
   /* ---------- Hijri calendar (Intl based, adjustable by whole days) ---------- */
@@ -253,6 +318,7 @@
     qiblaBearing: qiblaBearing,
     distanceKm: distanceKm,
     computeTimes: computeTimes,
+    METHODS: METHODS, METHOD_ORDER: METHOD_ORDER, methodForTz: methodForTz, tzOffset: tzOffset,
     dayNumOf: dayNumOf,
     gregFromDayNum: gregFromDayNum,
     hijriFromDayNum: hijriFromDayNum,

@@ -394,6 +394,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 #mSheetBody input { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 18px; padding: 0 12px; text-align: center; direction: ltr; margin-bottom: 8px; }
 </style>
 <link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="look.css">
 </head>
 <body>
 <div id="app">
@@ -412,7 +413,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <button class="htile" data-go="prayer"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>اوقاتِ نماز</b><small>پانچوں نمازیں اور یاد دہانی</small></span></button>
     <button class="htile" data-go="cal"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span><b>ہجری تقویم</b><small id="hOcc"></small></span></button>
   </div>
-  <div class="hquick"><button data-go="more" data-open="secMosque">قریبی مساجد</button><button data-hadith>احادیث</button><button data-naat>نعت</button><button data-duas>مسنون دعائیں</button><button data-books>کتب خانہ</button><button data-tf>تفسیر</button><button data-mushaf>قرآن پڑھیں</button><button data-go="more" data-open="secTasbeeh">تسبیح</button><button data-go="more" data-open="secZakat">زکوٰۃ</button></div>
+  <div class="hquick"><button data-go="more" data-open="secMosque">قریبی مساجد</button><button data-hadith>احادیث</button><button data-naat>نعت</button><button data-duas>مسنون دعائیں</button><button data-books>کتب خانہ</button><button data-tf>تفسیر</button><button data-mushaf>قرآن پڑھیں</button><button data-go="more" data-open="secTasbeeh">تسبیح</button><button data-go="more" data-open="secZakat">زکوٰۃ</button><button data-names>اسماء الحسنیٰ</button><button data-ttable>ماہانہ اوقات</button><button data-method>طریقۂ حساب</button></div>
   <div class="credit">Developed by SMAA</div>
   <div class="sadqa"><div class="sd-ar">رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا</div><div>اے میرے رب! میرے والدین پر رحم فرما، جیسے انہوں نے بچپن میں مجھے پالا تھا۔</div><div class="sd-n">صدقۂ جاریہ: والد سید سراج الدین اشرف اور والدہ روشن آرا کے لیے<br>اللہ انہیں بخش دے۔ آمین</div></div>
 </section>
@@ -777,6 +778,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 
 <script src="core.js"></script>
 <script src="data.js"></script>
+<script src="world.js"></script>
 <script src="hadith.js"></script>
 <script src="hadith2.js"></script>
 <script src="qdata.js"></script>
@@ -794,6 +796,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 <script src="seerat-detail-s2.js"></script>
 <script src="seerat-detail-h1.js"></script>
 <script src="app.js"></script>
+<script src="names.js"></script>
 <script src="daily.js"></script>
 <script src="extras.js"></script>
 <script src="plus.js"></script>
