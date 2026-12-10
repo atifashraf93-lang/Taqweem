@@ -46,6 +46,9 @@ jobs:
           mkdir -p $D
           cp java/*.java $D/
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          cp -r android-res/* android/app/src/main/res/
+          sed -i 's#</application>#    <receiver android:name=".TaqweemWidget" android:exported="false" android:label="تقویم · اوقاتِ نماز"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/taqweem_widget" /></receiver>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -c "TaqweemWidget" android/app/src/main/AndroidManifest.xml
 
       - name: Fixed signing key and version number (so new APKs update the old app)
         run: |

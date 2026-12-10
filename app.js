@@ -5,7 +5,21 @@
   var Core = window.TaqweemCore, Data = window.TaqweemData;
   var SURAHS = Data.SURAHS, CITIES = Data.CITIES;
   var DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-  var RECITER = 'شیخ عبدالرحمٰن السدیس';
+  /* reciters: [id, name, note, mp3quran folder, quran.com recitation id for the backup server (0 = none)] */
+  var RECITERS = [
+    ['sds', 'شیخ عبدالرحمٰن السدیس', 'امامِ حرمِ مکی', 'server11.mp3quran.net/sds', 3],
+    ['maher', 'شیخ ماہر المعیقلی', 'امامِ حرمِ مکی', 'server12.mp3quran.net/maher', 0],
+    ['yasser', 'شیخ یاسر الدوسری', 'امامِ حرمِ مکی', 'server11.mp3quran.net/yasser', 0],
+    ['shur', 'شیخ سعود الشریم', 'سابق امامِ حرمِ مکی', 'server7.mp3quran.net/shur', 10],
+    ['afs', 'شیخ مشاری راشد العفاسی', 'کویت', 'server8.mp3quran.net/afs', 7],
+    ['s_gmd', 'شیخ سعد الغامدی', 'سعودی عرب', 'server7.mp3quran.net/s_gmd', 0],
+    ['ajm', 'شیخ احمد العجمی', 'سعودی عرب', 'server10.mp3quran.net/ajm', 0],
+    ['basit', 'قاری عبدالباسط عبدالصمد', 'مرتّل · مصر', 'server7.mp3quran.net/basit', 2],
+    ['basit_m', 'قاری عبدالباسط (مجوّد)', 'مجوّد · مصر', 'server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad', 1],
+    ['minsh', 'شیخ محمد صدیق المنشاوی', 'مرتّل · مصر', 'server10.mp3quran.net/minsh', 9],
+    ['husr', 'شیخ محمود خلیل الحصری', 'مرتّل · مصر', 'server13.mp3quran.net/husr', 6]
+  ];
+  function reciter() { var id = store('qari'); for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i][0] === id) return RECITERS[i]; return RECITERS[0]; }
 
   function ur(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[+d]; }); }
   function $(s, r) { return (r || document).querySelector(s); }
@@ -302,9 +316,42 @@
     return PRAYERS.filter(function (p) { return p[0] === key; })[0][1];
   }
 
+  /* ---------- home-screen widget: the coming 8 days of times, worked out here with the same settings ---------- */
+  var widgetSent = '';
+  function widgetPlugin() { var C = window.Capacitor; return C && C.Plugins && C.Plugins.Widget && C.Plugins.Widget.update ? C.Plugins.Widget : null; }
+  function widgetData() {
+    var out = { city: state.loc.name || '', days: [] }, base = new Date(); base.setHours(12, 0, 0, 0);
+    for (var i = -1; i < 8; i++) {
+      var d = new Date(base.getTime() + i * 86400000), t = dayTimes(d); if (!t) continue;
+      var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate(), h = Core.hijriFromDayNum(Core.dayNumOf(y, m, dd), state.hoff), fri = d.getDay() === 5;
+      out.days.push({
+        h: h ? ur(h.d) + ' ' + Data.HIJRI_MONTHS[h.m - 1] + ' ' + ur(h.y) + 'ھ' : '',
+        p: [['fajr', 'فجر'], ['dhuhr', fri ? 'جمعہ' : 'ظہر'], ['asr', 'عصر'], ['maghrib', 'مغرب'], ['isha', 'عشاء']].map(function (x) { var c = clock(t[x[0]]); return [x[1], t[x[0]].getTime(), c.t]; })
+      });
+    }
+    return out;
+  }
+  function pushWidget() {
+    var w = widgetPlugin(); if (!w) return;
+    try { var s = JSON.stringify(widgetData()); if (s === widgetSent) return; widgetSent = s; w.update({ data: s }).catch(function () { widgetSent = ''; }); } catch (e) { /* ignore */ }
+  }
+  window.TaqweemWidget = { push: pushWidget, data: widgetData, plugin: widgetPlugin };
+  /* Settings: place the widget from inside the app (Android 8+); otherwise explain the long-press way */
+  (function () {
+    var w = widgetPlugin(), row = document.getElementById('widgetRow'), btn = document.getElementById('widgetBtn');
+    if (!w || !row || !btn || !w.info) return;
+    function paint() { w.info().then(function (r) { row.hidden = false; btn.textContent = r.count ? 'لگا ہوا ہے ✓' : 'لگائیں'; btn.setAttribute('aria-pressed', String(!!r.count)); btn.dataset.pin = r.canPin ? '1' : ''; }).catch(function () { /* old app */ }); }
+    btn.addEventListener('click', function () {
+      if (btn.dataset.pin && w.pin) w.pin().then(function (r) { if (!r.ok) toast('ہوم اسکرین پر خالی جگہ دبائے رکھیں، "ویجٹس" میں تقویم چنیں'); setTimeout(paint, 4000); });
+      else toast('ہوم اسکرین پر خالی جگہ دبائے رکھیں، "ویجٹس" میں تقویم چنیں');
+    });
+    paint(); document.addEventListener('visibilitychange', function () { if (!document.hidden) { paint(); pushWidget(); } });
+  })();
+
   function renderPrayer() {
     var now = new Date();
     renderedDay = now.toDateString();
+    setTimeout(pushWidget, 50);
     var g = { d: now.getDate(), m: now.getMonth(), y: now.getFullYear() };
     $('#pDate').textContent = Data.WEEKDAYS[now.getDay()] + '، ' + ur(g.d) + ' ' + Data.GREG_MONTHS[g.m] + ' ' + ur(g.y);
     $$('.seg button[data-asr]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.asr === state.asr)); });
@@ -715,10 +762,11 @@
   var URDU_BASE = 'https://www.nooresunnat.com/Audio/Complete%20Quran/Shuraim-Sudais-Urdu/';
   function srcUrdu(n) { return URDU_BASE + URDU_AUDIO[n - 1] + '.mp3'; }
   function audioMode() { return store('amode') === 'ur' ? 'ur' : 'ar'; }
-  function srcMp3Quran(n) { return 'https://server11.mp3quran.net/sds/' + String(n).padStart(3, '0') + '.mp3'; }
+  function srcMp3Quran(n) { return 'https://' + reciter()[3] + '/' + String(n).padStart(3, '0') + '.mp3'; }
 
   function resolveFallback(n) {
-    return fetch('https://api.quran.com/api/v4/chapter_recitations/3/' + n)
+    var qid = reciter()[4]; if (!qid) return Promise.resolve(null);
+    return fetch('https://api.quran.com/api/v4/chapter_recitations/' + qid + '/' + n)
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var u = j && j.audio_file && j.audio_file.audio_url;
@@ -785,7 +833,7 @@
     if (!s) return;
     $('#pCover').textContent = s[1];
     $('#pTitle').textContent = 'سورۃ ' + s[0];
-    $('#pArt').textContent = (audioMode() === 'ur' ? 'السدیس و الشریم · اردو ترجمہ کے ساتھ' : RECITER) + ' · ' + ur(s[2]) + ' آیات';
+    $('#pArt').textContent = (audioMode() === 'ur' ? 'السدیس و الشریم · اردو ترجمہ کے ساتھ' : reciter()[1]) + ' · ' + ur(s[2]) + ' آیات';
     $('#miniAr').textContent = s[1];
     $('#miniU').textContent = s[0];
     $('#mini').hidden = false;
@@ -795,7 +843,7 @@
     if (state.tab === 'recite') renderSurahs();
     if (typeof renderTranslation === 'function' && transOpen) renderTranslation();
     if ('mediaSession' in navigator && window.MediaMetadata) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورۃ ' + s[0], artist: audioMode() === 'ur' ? 'السدیس و الشریم (اردو ترجمہ)' : RECITER, album: 'تقویم' }); } catch (e) { /* ignore */ }
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورۃ ' + s[0], artist: audioMode() === 'ur' ? 'السدیس و الشریم (اردو ترجمہ)' : reciter()[1], album: 'تقویم' }); } catch (e) { /* ignore */ }
     }
   }
 
@@ -1041,6 +1089,21 @@
     toast(b.dataset.am === 'ur' ? 'عربی تلاوت کے ساتھ اردو ترجمہ' : 'صرف عربی تلاوت');
   });
   paintAm();
+  /* reciter picker on the Tilawat tab */
+  function paintQari() {
+    var q = reciter(), box = $('#qList'); if (!box) return;
+    $('#qAv').textContent = q[1].replace(/^(شیخ|قاری)\s+/, '').charAt(0); $('#qNm').textContent = q[1]; $('#qDs').textContent = q[2];
+    box.innerHTML = RECITERS.map(function (r) { return '<button data-q="' + r[0] + '" aria-pressed="' + (r[0] === q[0]) + '">' + r[1].replace(/^(شیخ|قاری)\s+/, '') + '</button>'; }).join('');
+    var on = box.querySelector('[aria-pressed="true"]'); if (on && box.offsetParent) { try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* old WebView */ } }
+  }
+  if ($('#qList')) $('#qList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-q]'); if (!b || b.dataset.q === reciter()[0]) return;
+    store('qari', b.dataset.q); paintQari();
+    var was = player.n && !audio.paused;
+    if (player.n && audioMode() === 'ar') { var keep = player.n; playSurah(keep); if (!was) audio.pause(); }
+    toast(audioMode() === 'ur' ? 'قاری بدل گیا۔ یہ "صرف عربی" آڈیو میں سنائی دیں گے' : 'قاری: ' + reciter()[1]);
+  });
+  paintQari();
   $('#pModes').addEventListener('click', function (e) {
     var m = e.target.closest('[data-md]'); if (!m) return;
     store('qmode', m.dataset.md); transOpen = true;

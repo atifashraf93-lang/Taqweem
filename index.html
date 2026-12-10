@@ -92,6 +92,10 @@ h1 { margin: 0; font-size: 34px; font-weight: 600; line-height: 1.9; }
 /* recitation */
 .reciter { margin-top: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .reciter .who { display: flex; align-items: center; gap: 14px; }
+.qlist { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; margin: 0 -4px; }
+.qlist::-webkit-scrollbar { display: none; }
+.qlist button { flex: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; line-height: 1.9; white-space: nowrap; cursor: pointer; }
+.qlist button[aria-pressed="true"] { background: var(--accent, #d8b45a); border-color: transparent; color: var(--on-accent); font-weight: 600; }
 .avatar { width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-family: var(--arabic); font-size: 30px; font-weight: 700; line-height: 1; }
 .reciter .nm { font-size: 18px; font-weight: 600; line-height: 2; display: block; }
 .reciter .ds { font-size: 13px; color: var(--muted); line-height: 2; display: block; }
@@ -466,9 +470,10 @@ html[data-zoom="2"] #app { zoom: 1.22; }
   <div class="head"><h1 id="h-recite">تلاوت</h1></div>
   <div class="reciter">
     <div class="who">
-      <div class="avatar" aria-hidden="true">س</div>
-      <div><span class="nm">شیخ عبدالرحمٰن السدیس</span><span class="ds">امامِ حرمِ مکی</span></div>
+      <div class="avatar" id="qAv" aria-hidden="true">س</div>
+      <div><span class="nm" id="qNm">شیخ عبدالرحمٰن السدیس</span><span class="ds" id="qDs">امامِ حرمِ مکی</span></div>
     </div>
+    <div class="qlist" id="qList" role="group" aria-label="قاری چنیں"></div>
     <button class="btn" id="playFirst">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
       <span id="playFirstTxt">سورۃ الفاتحہ سے چلائیں</span>
@@ -595,6 +600,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <div class="seg"><span>بٹن کی کلک آواز:</span><button id="clickBtn" aria-pressed="true">آن</button></div>
     <div class="seg"><span>اذان:</span><button id="azanTest" aria-pressed="false">اذان سنیں</button></div>
     <div class="seg" id="fastRemRow" hidden><span>روزے کی یاد دہانی:</span><button id="fastRemBtn" aria-pressed="false">بند</button></div>
+    <div class="seg" id="widgetRow" hidden><span>ہوم اسکرین ویجٹ:</span><button id="widgetBtn" aria-pressed="false">لگائیں</button></div>
     <div class="seg"><span>گمنام استعمال کے اعداد:</span><button id="statsBtn" aria-pressed="true">آن</button></div>
     <p class="hint">صرف گنتی: کتنے لوگ اور کون سی سہولت استعمال ہوتی ہے۔ نام، نمبر یا مقام نہیں لیا جاتا۔ چاہیں تو بند کر دیں۔</p>
     <p class="hint">روزے کی یاد دہانی: پیر، جمعرات، ایامِ بیض، عرفہ اور عاشورہ سے ایک رات پہلے۔</p>

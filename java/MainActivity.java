@@ -25,6 +25,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(UpdPlugin.class);
+        registerPlugin(WidgetPlugin.class);
         guardOta();
         super.onCreate(savedInstanceState);
     }
