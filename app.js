@@ -572,6 +572,7 @@
     var LN = nativeLN();
     if (!LN || (!store('rem') && !store('fastrem') && !store('chk'))) return Promise.resolve();
     var now = new Date(), list = [];
+    var pre = +store('prem') || 0;
     for (var d = 0; store('rem') && d < 14; d++) {
       var date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
       var t = dayTimes(date);
@@ -581,6 +582,9 @@
         if (at > now) {
           list.push({ id: d * 10 + i + 1, title: 'نماز کا وقت', body: 'اب ' + prayerLabel(k, t[k]) + ' کا وقت ہے', channelId: azanOn() ? 'azan' : 'prayer', schedule: { at: at, allowWhileIdle: true } });
         }
+        /* optional heads-up a few minutes before the adhan (ids 3000+) */
+        var pat = pre ? new Date(at.getTime() - pre * 60000) : null;
+        if (pat && pat > now) list.push({ id: 3000 + d * 10 + i, title: prayerLabel(k, t[k]) + ' کی تیاری', body: ur(pre) + ' منٹ بعد ' + prayerLabel(k, t[k]) + ' کا وقت ہو جائے گا، وضو کر لیں', channelId: 'prayer', schedule: { at: pat, allowWhileIdle: true } });
       });
     }
     if (store('fastrem')) list = list.concat(fastReminderList());
@@ -589,6 +593,12 @@
       .then(function () { return list.length ? LN.schedule({ notifications: list }) : null; })
       .catch(function () { /* reminders unavailable */ });
   }
+
+  var lastSched = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || Date.now() - lastSched < 20 * 60000) return;
+    lastSched = Date.now(); scheduleReminders();
+  });
 
   function setupReminders() {
     var LN = nativeLN();
@@ -620,6 +630,14 @@
 
 
   /* ---- own notification times + exact-alarm permission ---- */
+  function powerState() {
+    var w = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Widget;
+    return w && w.power ? w.power().then(function (r) { return r || {}; }, function () { return {}; }) : Promise.resolve({});
+  }
+  function askBattery() {
+    var w = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Widget;
+    return w && w.askBattery ? w.askBattery().catch(function () { /* ignore */ }) : Promise.resolve();
+  }
   function exactState(LN) {
     return LN.checkExactNotificationSetting ? LN.checkExactNotificationSetting().then(function (r) { return r && r.exact_alarm; }, function () { return 'granted'; }) : Promise.resolve('granted');
   }
@@ -637,7 +655,9 @@
           return '<div class="xf" style="display:flex;align-items:center;gap:10px"><label style="flex:1;margin:0">' + x[1] + '</label><input type="time" data-pk="' + x[0] + '" value="' + (p[x[0]] || '') + '" style="width:150px"><button class="ghost" data-pclr="' + x[0] + '" aria-label="خالی کریں" style="min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)">✕</button></div>';
         }).join('') +
         '<button class="btn ghost" data-ppre style="margin-top:12px">مثال: ظہر ۱:۰۰ · عصر ۴:۳۰ · عشاء ۷:۳۰</button>' +
+        '<div class="xf" style="display:flex;align-items:center;gap:10px;margin-top:12px"><label style="flex:1;margin:0">اذان سے پہلے یاد دہانی</label><select data-prem style="width:150px">' + [0, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + ((+store('prem') || 0) === m ? ' selected' : '') + '>' + (m ? ur(m) + ' منٹ پہلے' : 'نہیں') + '</option>'; }).join('') + '</select></div>' +
         '<button class="btn" data-psave style="margin-top:10px">محفوظ کریں</button>' +
+        '<div id="batWarn" class="dwarn" style="margin-top:14px" hidden></div>' +
         '<div id="exWarn" class="dwarn" style="margin-top:14px"></div>' +
         '<h2 style="font-size:17px;line-height:2;margin:14px 0 0">فون میں لگے ہوئے اگلے نوٹیفکیشن</h2><div id="pendBox" style="font-size:15px;line-height:2.2"></div>' +
         '<button class="btn ghost" data-ptest style="margin-top:10px">🔔 ایک منٹ بعد ٹیسٹ نوٹیفکیشن</button></div>';
@@ -657,6 +677,12 @@
         if (st === 'granted') { el.innerHTML = '✅ بالکل درست وقت پر نوٹیفکیشن کی اجازت ملی ہوئی ہے۔'; return; }
         el.innerHTML = '⚠️ فون نے "الارم اور یاد دہانیاں" کی اجازت نہیں دی، اس لیے نوٹیفکیشن کئی منٹ دیر سے آ سکتے ہیں۔<button class="btn" data-pex style="margin-top:8px">اجازت دیں</button>';
       });
+      powerState().then(function (ps) {
+        var el = $('#batWarn'); if (!el) return;
+        if (ps.battery !== false) { el.hidden = !('battery' in ps); el.innerHTML = '✅ بیٹری کی بچت اس ایپ کو نہیں روکتی۔'; return; }
+        el.hidden = false;
+        el.innerHTML = '⚠️ بیٹری کی بچت (Battery optimisation) چالو ہے۔ فون سوتے وقت اذان دیر سے یا بالکل نہیں آتی۔ "اجازت دیں" دبا کر Allow کریں۔' + (/xiaomi|redmi|poco|oppo|vivo|realme|infinix|tecno|itel|huawei|honor/i.test(ps.maker || '') ? '<br>آپ کے فون (' + escapeHtml(ps.maker) + ') میں Settings ‹ Apps ‹ تقویم ‹ Battery میں جا کر "No restrictions" اور Autostart بھی چالو کریں۔' : '') + '<button class="btn" data-pbat style="margin-top:8px">اجازت دیں</button>';
+      });
     }
     btn.addEventListener('click', function () {
       if (!ov) {
@@ -667,10 +693,11 @@
           if ((t = e.target.closest('[data-pclr]'))) { var i = $('[data-pk="' + t.dataset.pclr + '"]', ov); i.value = ''; return; }
           if (e.target.closest('[data-ppre]')) { var pre = { dhuhr: '13:00', asr: '16:30', isha: '19:30' }; Object.keys(pre).forEach(function (k) { $('[data-pk="' + k + '"]', ov).value = pre[k]; }); return; }
           if (e.target.closest('[data-ptest]')) { LN.requestPermissions().then(function () { return LN.schedule({ notifications: [{ id: 6999, title: 'ٹیسٹ نوٹیفکیشن', body: 'یہ ٹیسٹ ایک منٹ بعد آنا تھا', channelId: 'prayer', schedule: { at: new Date(Date.now() + 60000), allowWhileIdle: true } }] }); }).then(function () { toast('ایک منٹ بعد نوٹیفکیشن آنا چاہیے۔ ایپ بند کر کے انتظار کریں'); pend(); }, function () { toast('ٹیسٹ نہیں لگ سکا'); }); return; }
+          if (e.target.closest('[data-pbat]')) { askBattery().then(function () { setTimeout(exCheck, 2500); }); return; }
           if (e.target.closest('[data-pex]')) { LN.changeExactNotificationSetting().then(function () { setTimeout(exCheck, 1500); }, function () { /* ignore */ }); return; }
           if (e.target.closest('[data-psave]')) {
             var o = {}; $$('[data-pk]', ov).forEach(function (i) { if (i.value) o[i.dataset.pk] = i.value; });
-            store('ptime', o); paintT();
+            store('ptime', o); var ps = $('[data-prem]', ov); if (ps) store('prem', +ps.value || 0); paintT();
             LN.requestPermissions().then(function () { return scheduleReminders(); }).then(function () { toast(store('rem') ? 'اوقات محفوظ، نوٹیفکیشن نئے وقت پر آئیں گے' : 'اوقات محفوظ ہو گئے۔ یاد دہانی چالو کرنا نہ بھولیں'); });
             exCheck(); return;
           }
@@ -679,7 +706,12 @@
       ov.innerHTML = html(); ov.hidden = false; exCheck();
     });
     /* reminders on but no exact-alarm permission: nudge once per start */
-    if (store('rem')) exactState(LN).then(function (st) { if (st !== 'granted') toast('درست وقت پر نوٹیفکیشن کے لیے "نوٹیفکیشن کے اپنے اوقات" میں اجازت دیں'); });
+    if (store('rem')) Promise.all([exactState(LN), powerState()]).then(function (r) {
+      var day = new Date().toDateString();
+      if ((r[0] === 'granted' && r[1].battery !== false) || store('pwnag') === day) return;
+      store('pwnag', day);
+      toast('اذان ٹھیک وقت پر آئے، اس کے لیے "نوٹیفکیشن کے اپنے اوقات" کھول کر اجازت دیں');
+    });
   }
 
   /* ---------- hijri calendar ---------- */
