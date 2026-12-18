@@ -1,7 +1,7 @@
 /* Taqweem service worker: caches the app shell and fonts so it opens offline.
    Audio is streamed and never cached. */
-var VERSION = 'taqweem-v38';
-var SHELL = ['./', 'index.html', 'core.js', 'data.js', 'world.js', 'names.js', 'hadith.js', 'hadith2.js', 'naat.js', 'duas.js', 'books.js', 'remote.js', 'qdata.js', 'app.js', 'seerat-data.js', 'seerat-detail.js', 'seerat-detail-a1.js', 'seerat-detail-a2.js', 'seerat-detail-s1.js', 'seerat-detail-s2.js', 'seerat-detail-h1.js', 'umrah-data.js', 'umrah.js', 'ramadan-data.js', 'ramadan.js', 'ramadan.css', 'banners.js', 'daily.js', 'extras.js', 'plus.js', 'dars.js', 'seerat.js', 'extras.css', 'look.css', 'manifest.webmanifest', 'icon.svg', 'img/quran.jpg', 'img/madina.jpg'];
+var VERSION = 'taqweem-v39';
+var SHELL = ['./', 'index.html', 'core.js', 'data.js', 'world.js', 'names.js', 'hadith.js', 'hadith2.js', 'naat.js', 'duas.js', 'books.js', 'remote.js', 'qdata.js', 'app.js', 'seerat-data.js', 'seerat-detail.js', 'seerat-detail-a1.js', 'seerat-detail-a2.js', 'seerat-detail-s1.js', 'seerat-detail-s2.js', 'seerat-detail-h1.js', 'umrah-data.js', 'umrah.js', 'ramadan-data.js', 'ramadan.js', 'ramadan.css', 'banners.js', 'daily.js', 'extras.js', 'plus.js', 'dars.js', 'seerat.js', 'extras.css', 'look.css', 'fonts/fonts.css', 'fonts/amiri-400-arabic.woff2', 'fonts/amiri-400-latin.woff2', 'fonts/amiri-700-arabic.woff2', 'fonts/amiri-700-latin.woff2', 'fonts/nastaliq-arabic.woff2', 'fonts/nastaliq-latin.woff2', 'manifest.webmanifest', 'icon.svg', 'img/quran.jpg', 'img/madina.jpg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
