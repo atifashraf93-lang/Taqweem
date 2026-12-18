@@ -1236,43 +1236,123 @@
     return list;
   }
 
-  /* ---------- nearest mosques (OpenStreetMap Overpass) ---------- */
+  /* ---------- nearest mosques ----------
+     Pakistan: the list ships inside the app (mosques-pk.js, OpenStreetMap data), so it needs no internet.
+     Elsewhere, or where that list is thin: OpenStreetMap servers, then Photon as a backup. */
   var OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
   function overpassQuery(lat, lng, r) {
-    var a = '(around:' + r + ',' + lat + ',' + lng + ')';
-    return '[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"]' + a +
-      ';way["amenity"="place_of_worship"]["religion"="muslim"]' + a + ';);out center 80;';
+    return '[out:json][timeout:15];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:' + r + ',' + lat + ',' + lng + ');out center 150;';
   }
-  function fetchMosques(lat, lng, r, i) {
-    i = i || 0;
-    return fetch(OVERPASS[i], { method: 'POST', body: 'data=' + encodeURIComponent(overpassQuery(lat, lng, r)),
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
-      .then(function (res) { if (!res.ok) throw new Error('http'); return res.json(); })
-      .catch(function (err) { if (i + 1 < OVERPASS.length) return fetchMosques(lat, lng, r, i + 1); throw err; });
+  function getJson(url, body, ms) {
+    return new Promise(function (ok, no) {
+      var t = setTimeout(function () { no(new Error('timeout')); }, ms);
+      fetch(url, body ? { method: 'POST', body: body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } } : {})
+        .then(function (res) { if (!res.ok) throw new Error('http'); return res.json(); })
+        .then(function (j) { clearTimeout(t); ok(j); }, function (e) { clearTimeout(t); no(e); });
+    });
+  }
+  /* both servers are asked together; the first real answer wins */
+  function fetchOverpass(lat, lng) {
+    var body = 'data=' + encodeURIComponent(overpassQuery(lat, lng, 8000));
+    return new Promise(function (ok, no) {
+      var left = OVERPASS.length;
+      OVERPASS.forEach(function (u) {
+        getJson(u, body, 12000).then(function (j) {
+          if (!j || !Array.isArray(j.elements) || (j.remark && !j.elements.length)) throw new Error('bad');
+          ok(j.elements);
+        }).catch(function (e) { if (!--left) no(e); });
+      });
+    });
+  }
+  /* Photon does not say which religion a place belongs to, so only names that are clearly a mosque are kept */
+  var MOSQ_NAME = /masjid|masjed|mosque|musall?a|mosqu[ée]e|moschee|mezquita|moschea|cami\b|camii|jami[ae]?\b|islamic|مسجد|مصلى|جامع/i;
+  function fetchPhoton(lat, lng) {
+    return getJson('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lng + '&osm_tag=amenity:place_of_worship&limit=50&radius=8', null, 12000).then(function (j) {
+      if (!j || !Array.isArray(j.features)) throw new Error('bad');
+      return j.features.filter(function (f) { return MOSQ_NAME.test((f.properties || {}).name || ''); }).map(function (f) {
+        var p = f.properties, c = f.geometry.coordinates;
+        return { type: p.osm_type, id: p.osm_id, lat: c[1], lon: c[0], tags: { name: p.name, 'addr:street': p.street || '' } };
+      });
+    });
+  }
+  function onlineMosques(lat, lng) {
+    if (!window.fetch) return Promise.reject(new Error('no fetch'));
+    var a = +lat.toFixed(3), b = +lng.toFixed(3); /* about 100 m: the exact position stays on the phone */
+    return fetchOverpass(a, b).catch(function () { return fetchPhoton(a, b); });
+  }
+  var pkLoad = null;
+  function loadPkMosques() {
+    if (window.PK_MOSQUES) return Promise.resolve(window.PK_MOSQUES);
+    if (!pkLoad) pkLoad = new Promise(function (ok) {
+      var s = document.createElement('script');
+      s.src = 'mosques-pk.js';
+      s.onload = function () { ok(window.PK_MOSQUES || []); };
+      s.onerror = function () { pkLoad = null; s.remove(); ok([]); };
+      document.head.appendChild(s);
+    });
+    return pkLoad;
+  }
+  /* PK_MOSQUES is flat: lat*1e5, lng*1e5, name, lat*1e5, … */
+  function nearFromList(L, lat, lng, km) {
+    var dLat = km / 110, dLng = dLat / Math.max(0.2, Math.cos(lat * Math.PI / 180)), hit = [];
+    for (var i = 0; i < L.length; i += 3) {
+      var la = L[i] / 1e5, lo = L[i + 1] / 1e5;
+      if (Math.abs(la - lat) > dLat || Math.abs(lo - lng) > dLng) continue;
+      var d = Core.distKm(lat, lng, la, lo);
+      if (d <= km) hit.push({ d: d, e: { type: 'p', id: i, lat: la, lon: lo, tags: { name: L[i + 2] } } });
+    }
+    hit.sort(function (a, b) { return a.d - b.d; });
+    return hit.slice(0, 150).map(function (h) { return h.e; });
+  }
+  /* where the person is right now; falls back to the place chosen in the app */
+  function whereNow() {
+    return new Promise(function (ok) {
+      var done = false, l = state.loc;
+      function end(o) { if (!done) { done = true; ok(o); } }
+      function saved() { end({ lat: l.lat, lng: l.lng, live: false }); }
+      function got(p) { end({ lat: p.coords.latitude, lng: p.coords.longitude, live: true }); }
+      if (!navigator.geolocation) return saved();
+      setTimeout(saved, 25000);
+      navigator.geolocation.getCurrentPosition(got, function (e) {
+        if (e && e.code === 1) return saved();
+        navigator.geolocation.getCurrentPosition(got, saved, { enableHighAccuracy: false, timeout: 6000, maximumAge: 600000 });
+      }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 });
+    });
   }
   function distText(km) { return km < 1 ? ur(Math.round(km * 1000)) + ' میٹر' : ur(km.toFixed(1)) + ' کلومیٹر'; }
+  function mapsLink(w) {
+    return '<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="https://www.google.com/maps/search/mosque/@' + w.lat.toFixed(5) + ',' + w.lng.toFixed(5) +
+      ',15z" target="_blank" rel="noopener">گوگل میپ پر مساجد دیکھیں</a>';
+  }
+  function paintMosques(box, r, w, n) {
+    var note = w.live ? '' : '<p class="hint">آپ کا موجودہ مقام نہیں مل سکا، اس لیے فاصلہ ' + escapeHtml(state.loc.name) + ' سے لیا گیا ہے۔ درست نتیجے کے لیے فون کی لوکیشن آن کریں اور دوبارہ تلاش کریں۔</p>';
+    box.innerHTML = note + r.slice(0, n).map(function (m) {
+      var nm = m.name || 'مسجد (نام درج نہیں)';
+      var url = 'https://www.google.com/maps/dir/?api=1&destination=' + m.lat + ',' + m.lng + (m.dist < 2 ? '&travelmode=walking' : '');
+      return '<div class="row2"><span class="m"><span><bdi>' + escapeHtml(nm) + '</bdi></span><small>' + distText(m.dist) + ' · ' + Core.dirName(m.bearing) + ' کی طرف' +
+        (m.street ? ' · ' + escapeHtml(m.street) : '') + '</small></span><a href="' + url + '" target="_blank" rel="noopener">راستہ</a></div>';
+    }).join('') + (r.length > n ? '<button class="btn" id="mosqMore" style="margin-top:12px">مزید مساجد دکھائیں</button>' : '') + mapsLink(w);
+    var more = $('#mosqMore');
+    if (more) more.addEventListener('click', function () { paintMosques(box, r, w, n + 15); });
+  }
   function findMosques() {
-    var box = $('#mosqList'), btn = $('#mosqBtn'), lat = state.loc.lat, lng = state.loc.lng;
-    if (!window.fetch) { box.innerHTML = '<div class="empty">اس ڈیوائس پر یہ سہولت دستیاب نہیں۔</div>'; return; }
-    btn.disabled = true; box.innerHTML = '<div class="empty">تلاش ہو رہی ہے…</div>';
-    fetchMosques(lat, lng, 3000).then(function (j) {
-      var r = Core.parseMosques(j, lat, lng);
-      if (r.length >= 3) return r;
-      return fetchMosques(lat, lng, 10000).then(function (j2) { return Core.parseMosques(j2, lat, lng); });
-    }).then(function (r) {
-      btn.disabled = false;
-      if (!r.length) { box.innerHTML = '<div class="empty">اس علاقے میں کوئی مسجد نہیں ملی۔</div>'; return; }
-      var note = state.loc.src === 'gps' ? '' : '<p class="hint">آپ کا مقام شہر کے مرکز کے طور پر لیا گیا ہے۔ بہتر نتیجے کے لیے GPS سے مقام لیں۔</p>';
-      box.innerHTML = note + r.slice(0, 15).map(function (m) {
-        var nm = m.name || 'مسجد (نام درج نہیں)';
-        var url = 'https://www.google.com/maps/dir/?api=1&destination=' + m.lat + ',' + m.lng + '&travelmode=walking';
-        return '<div class="row2"><span class="m"><span>' + escapeHtml(nm) + '</span><small>' + distText(m.dist) + ' · ' + Core.dirName(m.bearing) + ' کی طرف' +
-          (m.street ? ' · ' + escapeHtml(m.street) : '') + '</small></span><a href="' + url + '" target="_blank" rel="noopener">راستہ</a></div>';
-      }).join('');
+    var box = $('#mosqList'), btn = $('#mosqBtn'), w = null;
+    btn.disabled = true; box.innerHTML = '<div class="empty">آپ کا مقام معلوم کیا جا رہا ہے…</div>';
+    whereNow().then(function (x) {
+      w = x; box.innerHTML = '<div class="empty">تلاش ہو رہی ہے…</div>';
+      return loadPkMosques();
+    }).then(function (L) {
+      var near = nearFromList(L, w.lat, w.lng, 10);
+      if (near.length >= 5) return near;
+      return onlineMosques(w.lat, w.lng).then(function (o) { return o.length ? o : nearFromList(L, w.lat, w.lng, 50); },
+        function (e) { var far = nearFromList(L, w.lat, w.lng, 50); if (far.length) return far; throw e; });
+    }).then(function (els) {
+      var r = Core.parseMosques({ elements: els }, w.lat, w.lng);
+      if (r.length) paintMosques(box, r, w, 15);
+      else box.innerHTML = '<div class="empty">ہماری فہرست میں اس علاقے کی کوئی مسجد نہیں ملی۔ گوگل میپ پر دیکھ لیں۔</div>' + mapsLink(w);
     }).catch(function () {
-      btn.disabled = false;
-      box.innerHTML = '<div class="empty">تلاش نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔</div>';
-    });
+      box.innerHTML = '<div class="empty">تلاش نہیں ہو سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں، یا گوگل میپ پر دیکھ لیں۔</div>' + (w ? mapsLink(w) : '');
+    }).then(function () { btn.disabled = false; });
   }
   $('#mosqBtn').addEventListener('click', findMosques);
 
