@@ -124,7 +124,7 @@
     if (el) return;
     el = document.createElement('div'); el.id = 'umrah'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'عمرہ و حج');
     el.innerHTML = '<button class="back" id="uBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>واپس</button>' +
-      '<div class="uhero"><img src="img/b_umrah.svg" alt=""><h2>عمرہ و حج</h2><small>حنفی فقہ کے مطابق رہنما اور ٹریکر</small></div>' +
+      '<div class="uhero"><img src="img/p_haram.jpg" alt=""><h2>عمرہ و حج</h2><small>حنفی فقہ کے مطابق رہنما اور ٹریکر</small></div>' +
       '<div id="uTabs">' + TABS.map(function (t) { return '<button data-ut="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div id="uBody"></div>';
     (document.getElementById('app') || document.body).appendChild(el);
     $('#uBack').onclick = function () { el.hidden = true; };

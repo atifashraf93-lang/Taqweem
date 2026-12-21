@@ -56,7 +56,7 @@
   var card = null;
   function ensureCard() {
     if (card && document.body.contains(card)) return card;
-    var anchor = $('#tab-home .hnext'); if (!anchor) return null;
+    var anchor = $('#hero'); if (!anchor) return null;
     card = document.createElement('div'); card.id = 'hRam'; card.className = 'rcard';
     anchor.parentNode.insertBefore(card, anchor.nextSibling);
     card.addEventListener('click', function (e) {

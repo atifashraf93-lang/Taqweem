@@ -12,7 +12,7 @@
   function W() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView; }
   var API = 1, busy = false, hidden = false, err = '', pct = -1, lis = false;
   if (P() && P().api) P().api().then(function (r) { API = r.api || 1; }).catch(function () { /* old build */ });
-  setTimeout(function () { try { if (P() && P().otaOk) P().otaOk(); } catch (e) { /* ignore */ } }, 4000);
+  setTimeout(function () { try { if (window.TQ_READY && P() && P().otaOk) P().otaOk(); } catch (e) { /* ignore */ } }, 4000);
 
   function toast(t) {
     var d = document.createElement('div');
@@ -81,7 +81,7 @@
     if (u.zip && p.otaApply && W() && W().setServerBasePath && (u.need || 1) <= API) {
       busy = true; pct = 0; card();
       p.otaApply({ url: u.zip, urls: zipUrls(u), build: u.n }).then(function (r) {
-        busy = false; pct = -1; s('otaready', { path: r.path, n: u.n }); card();
+        busy = false; pct = -1; s('otaready', { path: r.path, n: u.n, set: !!r.set }); card();
       }).catch(fail);
     } else if (p.apkInstall) {
       busy = true; pct = 0; card();
@@ -95,7 +95,8 @@
     var r = g('otaready'), w = W(); if (!r || !w || !w.setServerBasePath) return false;
     if (BUILD >= r.n) { s('otaready', null); card(); return false; }
     s('otaready', null); s('otatry', r.n);
-    try { w.setServerBasePath({ path: r.path }).then(function () { return w.persistServerBasePath ? w.persistServerBasePath() : null; }); } catch (e) { /* ignore */ }
+    /* both calls go out together: the page reloads at once, so a follow-up call could get lost */
+    try { w.setServerBasePath({ path: r.path }); if (w.persistServerBasePath) w.persistServerBasePath(); } catch (e) { /* ignore */ }
     return true;
   }
 
@@ -107,11 +108,20 @@
   }
 
   /* start: finish a downloaded update straight away, otherwise look for a new one */
-  setTimeout(function () { if (!apply()) look(); }, 2500);
+  function begin() {
+    var r = g('otaready');
+    if (r && r.set) { /* Android already opens the new files by itself */
+      s('otaready', null);
+      if (BUILD < r.n) s('otabad', r.n); else setTimeout(function () { toast('ایپ اپڈیٹ ہو گئی ✅'); }, 1200);
+      look(); return;
+    }
+    if (!apply()) look();
+  }
+  setTimeout(begin, 2500);
   var hid = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { hid = Date.now(); return; }
-    if (hid && Date.now() - hid > 20000) { if (!apply() && Date.now() - (g('chk') || 0) > 30 * 60000) look(); }
+    if (hid && Date.now() - hid > 20000) { var rd = g('otaready'); if (!(rd && !rd.set && apply()) && Date.now() - (g('chk') || 0) > 30 * 60000) look(); }
   });
   setInterval(function () { if (!document.hidden && Date.now() - (g('chk') || 0) > 30 * 60000) look(); }, 5 * 60000);
 })();

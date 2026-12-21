@@ -2209,14 +2209,16 @@
   renderFavChips();
   updatePlayUI();
   showTab('home');
-  if (state.loc.src === 'default') locate(true);
+  window.TQ_LOCATE = function () { if (state.loc.src === 'default') locate(true); }; /* asked after the introduction, not on top of it */
+  window.TQ_READY = true;
+  if (window.TQ_SHOWN) window.requestAnimationFrame(function () { window.requestAnimationFrame(window.TQ_SHOWN); });
 
   setTimeout(checkDue, 2600);
   setTimeout(function () {
     var s = $('#splash');
     s.classList.add('gone');
     setTimeout(function () { s.remove(); }, 700);
-  }, 1400);
+  }, 350);
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });

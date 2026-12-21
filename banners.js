@@ -3,7 +3,7 @@
   'use strict';
   function img(name, alt) {
     var i = document.createElement('img');
-    i.className = 'pban'; i.src = 'img/' + name + '.svg'; i.alt = alt || ''; i.loading = 'lazy'; i.decoding = 'async';
+    i.className = 'pban'; i.src = 'img/' + name + (/^p_|^quran|^madina/.test(name) ? '.jpg' : '.svg'); i.alt = alt || ''; i.loading = 'lazy'; i.decoding = 'async';
     return i;
   }
   function afterHead(h1, name) {
@@ -16,15 +16,15 @@
     b.insertBefore(img(name), b.firstChild);
   }
   function run() {
-    afterHead(document.getElementById('h-qibla'), 'b_qibla');
-    afterHead(document.getElementById('h-recite'), 'b_recite');
-    afterHead(document.getElementById('h-prayer'), 'b_prayer');
-    afterHead(document.getElementById('h-cal'), 'b_calendar');
-    [['hadith', 'b_hadith'], ['duas', 'b_duas'], ['books', 'b_books'], ['tafseer', 'b_tafseer']].forEach(function (p) {
+    afterHead(document.getElementById('h-qibla'), 'p_kaaba');
+    afterHead(document.getElementById('h-recite'), 'quran');
+    afterHead(document.getElementById('h-prayer'), 'p_prayer');
+    afterHead(document.getElementById('h-cal'), 'p_moon');
+    [['hadith', 'p_seerat'], ['duas', 'p_mihrab'], ['books', 'b_books'], ['tafseer', 'quran']].forEach(function (p) {
       var h = document.querySelector('#' + p[0] + ' h1'); if (!h || h.parentNode.querySelector('.pban')) return;
       h.parentNode.insertBefore(img(p[1]), h.nextSibling);
     });
-    inBody('secMosque', 'b_mosque'); inBody('secTasbeeh', 'b_tasbeeh'); inBody('secZakat', 'b_zakat');
+    inBody('secMosque', 'p_mosque'); inBody('secTasbeeh', 'b_tasbeeh'); inBody('secZakat', 'b_zakat');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

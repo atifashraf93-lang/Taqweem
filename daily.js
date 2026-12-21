@@ -117,6 +117,7 @@
   function closePop() { if (pop) pop.hidden = true; }
   function maybeAutoPop() {
     if (store('dpop') === false) return;
+    var it = document.getElementById('intro'); if (it && !it.hidden) return; /* first opening: only the introduction */
     var k = Core.dateKey(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate());
     if (store('dpopday') === k) return;
     showPop();
