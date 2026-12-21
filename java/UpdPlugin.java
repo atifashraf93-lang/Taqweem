@@ -28,7 +28,7 @@ import java.util.zip.ZipFile;
 @CapacitorPlugin(name = "Upd")
 public class UpdPlugin extends Plugin {
     /** Bump this whenever the Java side changes in a way the web files depend on. */
-    static final int API = 1;
+    static final int API = 2;
     static final String OTA_PREFS = "smaa.ota";
 
     private Context ctx() { return getContext().getApplicationContext(); }
@@ -140,14 +140,26 @@ public class UpdPlugin extends Plugin {
                     zip.delete();
                     if (!new File(dir, "index.html").exists()) { wipe(dir); throw new Exception("no index"); }
                     File[] old = base.listFiles();
-                    if (old != null) for (File x : old) if (!x.getName().equals(String.valueOf(build))) wipe(x);
-                    getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE).edit().putBoolean("ok", false).putInt("boots", 0).apply();
+                    /* never delete the files this session is running from */
+                    String cur = getBridge().getServerBasePath();
+                    if (old != null) for (File x : old) if (!x.getName().equals(String.valueOf(build)) && (cur == null || !cur.startsWith(x.getAbsolutePath()))) wipe(x);
+                    getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE).edit().putBoolean("ok", false).putInt("boots", 0).commit();
+                    /* the next opening starts with the new files; the open screen is not disturbed */
+                    getContext().getSharedPreferences("CapWebViewSettings", Context.MODE_PRIVATE).edit().putString("serverBasePath", dir.getAbsolutePath()).commit();
                     JSObject r = new JSObject();
+                    r.put("set", true);
                     r.put("path", dir.getAbsolutePath());
                     call.resolve(r);
                 } catch (Throwable t) { call.reject("ota: " + t); }
             }
         }).start();
+    }
+
+    /** The first screen is drawn: take the start logo away. */
+    @PluginMethod
+    public void shown(PluginCall call) {
+        MainActivity.hideStart();
+        call.resolve();
     }
 
     /** The new bundle started and ran fine: stop the rollback guard. */

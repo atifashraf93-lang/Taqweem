@@ -38,7 +38,8 @@ h1 { margin: 0; font-size: 34px; font-weight: 600; line-height: 1.9; }
 
 #app { position: relative; max-width: 520px; height: 100%; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; }
 #views { flex: 1; min-height: 0; position: relative; }
-.tab { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: max(28px, env(safe-area-inset-top, 0px)) 24px 20px 24px; }
+.tab { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow-y: auto; overflow-x: hidden; padding: 28px 24px 20px 24px; }
+@supports (top: max(1px, 2px)) { .tab { padding: max(28px, env(safe-area-inset-top, 0px)) 24px 20px 24px; } }
 .tab[hidden] { display: none; }
 
 .brand { display: flex; align-items: center; gap: 8px; min-height: 32px; }
@@ -151,7 +152,8 @@ h2 { font-size: 16px; font-weight: 600; line-height: 2; margin: 14px 0 4px 0; }
 #nav button[aria-selected="true"] { color: var(--accent); font-weight: 600; }
 
 /* player overlay */
-#player { position: absolute; inset: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px)) 24px; overflow-y: auto; }
+#player { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; background: var(--bg); display: flex; flex-direction: column; padding: 16px 24px 24px 24px; overflow-y: auto; }
+@supports (top: max(1px, 2px)) { #player { padding: max(16px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px)) 24px; } }
 #player[hidden] { display: none; }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: none; color: var(--muted); font-size: 15px; line-height: 2; align-self: flex-start; padding: 0; }
 .pbody { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 6px 0; }
@@ -253,20 +255,22 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .hocc b { color:var(--accent); font-weight:600; }
 
 /* sheet + toast + splash */
-#sheet { position: absolute; inset: 0; z-index: 30; background: rgba(5, 14, 13, .72); display: flex; align-items: flex-end; }
+#sheet { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; background: rgba(5, 14, 13, .72); display: flex; align-items: flex-end; }
 #sheet[hidden] { display: none; }
-#sheet .panel { width: 100%; max-height: 82%; overflow-y: auto; background: var(--bg); border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 24px max(22px, env(safe-area-inset-bottom, 0px)) 24px; }
+#sheet .panel { width: 100%; max-height: 82%; overflow-y: auto; background: var(--bg); border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 24px 22px 24px; }
+@supports (top: max(1px, 2px)) { #sheet .panel { padding: 18px 24px max(22px, env(safe-area-inset-bottom, 0px)) 24px; } }
 #sheet h3 { margin: 0 0 8px 0; font-size: 20px; font-weight: 600; line-height: 2; }
 #sheet .city { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 4px; background: none; border: none; border-bottom: 1px solid var(--line-soft); font-size: 17px; line-height: 2; text-align: start; }
 #sheet .city[aria-current="true"] { color: var(--accent); font-weight: 600; }
 #toast { position: absolute; z-index: 40; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: calc(100% - 48px); background: var(--text); color: #0E2523; padding: 6px 18px; border-radius: 22px; font-size: 14px; line-height: 2.1; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
 #toast[hidden] { display: none; }
-#splash { position: absolute; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: opacity .5s ease; }
+#splash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: opacity .5s ease; }
 #splash.gone { opacity: 0; pointer-events: none; }
 #splash h1 { font-size: 54px; line-height: 1.8; }
 #splash .latin { font-size: 22px; letter-spacing: 6px; color: var(--accent); }
 #splash .tag { font-size: 15px; color: var(--muted); line-height: 2.1; margin-top: 8px; }
-#splash .dev { position: absolute; bottom: max(28px, env(safe-area-inset-bottom, 0px)); direction: ltr; font-family: var(--arabic); font-size: 15px; letter-spacing: 1px; color: var(--muted); }
+#splash .dev { position: absolute; bottom: 28px; direction: ltr; font-family: var(--arabic); font-size: 15px; letter-spacing: 1px; color: var(--muted); }
+@supports (top: max(1px, 2px)) { #splash .dev { bottom: max(28px, env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: reduce) { #splash { transition: none; } }
 
 /* tasbeeh upgrade */
@@ -282,9 +286,11 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .hday small { color: var(--accent); font-size: 13px; line-height: 2; }
 .hday .har { font-family: var(--arabic); font-size: 19px; line-height: 2.1; direction: rtl; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hday .hur { font-size: 14px; line-height: 2.1; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-#hadith { position: absolute; inset: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; }
+#hadith { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: 12px 16px 0; }
+@supports (top: max(1px, 2px)) { #hadith { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; } }
 #hadith[hidden] { display: none; }
-#hadith .hl { flex: 1; overflow-y: auto; padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+#hadith .hl { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+@supports (top: max(1px, 2px)) { #hadith .hl { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); } }
 .htopics { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; flex: none; }
 .htopics button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); font-size: 14px; line-height: 2; }
 .htopics button[aria-pressed="true"] { border-color: var(--accent); background: var(--surface-hi); color: var(--accent); }
@@ -301,9 +307,11 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 
 /* naat */
 
-#duas, #asalah, #books { position: absolute; inset: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; }
+#duas, #asalah, #books { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: 12px 16px 0; }
+@supports (top: max(1px, 2px)) { #duas, #asalah, #books { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; } }
 #duas[hidden], #asalah[hidden], #books[hidden] { display: none; }
-#duas .hl, #asalah .hl, #books .hl { flex: 1; overflow-y: auto; padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+#duas .hl, #asalah .hl, #books .hl { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+@supports (top: max(1px, 2px)) { #duas .hl, #asalah .hl, #books .hl { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); } }
 .bk { display: flex; align-items: center; gap: 10px; }
 .bk .bt { flex: 1; min-width: 0; }
 .bk .bt b { display: block; font-size: 17px; line-height: 1.9; font-weight: 600; }
@@ -313,7 +321,8 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .dcard .hur { font-size: 15px; color: var(--muted); }
 .acount { display: block; width: 100%; margin-top: 8px; min-height: 52px; border-radius: 16px; border: 1px solid var(--accent); background: var(--bg-deep); color: var(--accent); font-size: 18px; line-height: 2; }
 .acount[data-done="1"] { background: var(--accent); color: var(--bg-deep); }
-#chk { position: absolute; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 18%, var(--surface-hi), var(--bg) 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; padding-top: max(28px, env(safe-area-inset-top, 0px)); padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)); }
+#chk { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; background: radial-gradient(circle at 50% 18%, var(--surface-hi), var(--bg) 62%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; padding-top: 28px; padding-bottom: 28px; }
+@supports (top: max(1px, 2px)) { #chk { padding-top: max(28px, env(safe-area-inset-top, 0px)); padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)); } }
 #chk[hidden] { display: none; }
 #chk .cic { width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; color: var(--accent); margin-bottom: 18px; }
 #chk h2 { margin: 0; font-size: 28px; line-height: 1.9; color: var(--accent); }
@@ -327,9 +336,11 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .wkbars u { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); }
 .cfgrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; font-size: 15px; line-height: 2; }
 .cfgrow select { background: var(--surface-hi); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 15px; }
-#tafseer, #naat { position: absolute; inset: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; }
+#tafseer, #naat { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: 12px 16px 0; }
+@supports (top: max(1px, 2px)) { #tafseer, #naat { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; } }
 #naat[hidden], #tafseer[hidden] { display: none; }
-#naat .hl, #tafseer .hl { flex: 1; overflow-y: auto; padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+#naat .hl, #tafseer .hl { flex: 1; overflow-y: auto; padding-bottom: 24px; }
+@supports (top: max(1px, 2px)) { #naat .hl, #tafseer .hl { padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); } }
 .ncard { display: block; width: 100%; text-align: right; margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 16px; }
 .ncard b { font-size: 17px; font-weight: 600; line-height: 2; display: block; }
 .ncard small { color: var(--muted); font-size: 13px; line-height: 2; }
@@ -365,9 +376,10 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .pmodes button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 
 /* mushaf */
-#mushaf { position: absolute; inset: 0; z-index: 26; background: var(--bg); display: flex; flex-direction: column; }
+#mushaf { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 26; background: var(--bg); display: flex; flex-direction: column; }
 #mushaf[hidden] { display: none; }
-#mushaf .mtop { display: flex; align-items: center; gap: 8px; padding: max(8px, env(safe-area-inset-top, 0px)) 10px 4px; }
+#mushaf .mtop { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
+@supports (top: max(1px, 2px)) { #mushaf .mtop { padding: max(8px, env(safe-area-inset-top, 0px)) 10px 4px; } }
 #mushaf .mtop .back { padding: 0 6px; margin: 0; min-height: 44px; }
 .mt { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; color: var(--muted); min-width: 0; }
 .mt b { color: var(--accent); font-family: var(--arabic); font-size: 20px; font-weight: 700; white-space: nowrap; }
@@ -379,14 +391,16 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .mln .n { display: inline-block; width: 1.7em; height: 1.7em; line-height: 1.65em; font-size: .6em; text-align: center; vertical-align: middle; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: var(--arabic); text-justify: none; }
 .mhd { border: 1px solid var(--accent); border-radius: 6px; text-align: center; color: var(--accent); font-family: var(--arabic); font-weight: 700; padding: 2px 0; background: rgba(226, 184, 97, .08); white-space: nowrap; }
 .mbis { text-align: center; font-family: var(--arabic); color: var(--text); white-space: nowrap; }
-.mbot { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px max(10px, env(safe-area-inset-bottom, 0px)); }
+.mbot { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px 10px; }
+@supports (top: max(1px, 2px)) { .mbot { padding: 6px 10px max(10px, env(safe-area-inset-bottom, 0px)); } }
 .mbot .mbtn { flex: 1; }
 #mTrans { position: absolute; left: 10px; right: 10px; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); max-height: 52%; overflow-y: auto; background: var(--surface); border-top: 1px solid var(--accent); border-radius: 18px; padding: 10px 16px; z-index: 2; direction: rtl; }
 #mTrans[hidden], #mSheet[hidden] { display: none; }
 #mTrans p { margin: 0; font-size: 16px; line-height: 2.3; border-bottom: 1px solid var(--line-soft); padding: 4px 0; }
 #mTrans p b { color: var(--accent); font-size: 13px; margin-inline-end: 8px; }
-#mSheet { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); z-index: 3; display: flex; align-items: flex-end; }
-.msp { width: 100%; max-height: 80%; background: var(--surface); border-radius: 18px 18px 0 0; padding: 12px 14px max(14px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; direction: rtl; }
+#mSheet { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, .55); z-index: 3; display: flex; align-items: flex-end; }
+.msp { width: 100%; max-height: 80%; background: var(--surface); border-radius: 18px 18px 0 0; padding: 12px 14px 14px; display: flex; flex-direction: column; direction: rtl; }
+@supports (top: max(1px, 2px)) { .msp { padding: 12px 14px max(14px, env(safe-area-inset-bottom, 0px)); } }
 .mtabs { display: flex; gap: 6px; margin-bottom: 8px; }
 .mtabs button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 14px; }
 .mtabs button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -400,14 +414,59 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 <link rel="stylesheet" href="ramadan.css">
 </head>
 <body>
+<script>
+/* If any file fails, never stay on the first screen: say so, and offer a repair that keeps the saved data. */
+(function () {
+  var errs = [];
+  window.addEventListener('error', function (e) { if (errs.length < 4) errs.push(e.message ? e.message + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno : 'file: ' + ((e.target && (e.target.src || e.target.href)) || '?').split('/').pop()); }, true);
+  function W() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView; }
+  /* tells the Android side that something is on screen, so it can take its own logo away */
+  window.TQ_SHOWN = function () { try { var u = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Upd; if (u && u.shown) u.shown().catch(function () { /* older app */ }); } catch (e) { /* browser */ } };
+  function show() {
+    if (window.TQ_READY || document.getElementById('tqfix')) return;
+    var d = document.createElement('div'); d.id = 'tqfix'; d.dir = 'rtl';
+    d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#08201D;color:#F7F1E3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;text-align:center;font-size:17px;line-height:2.1';
+    d.innerHTML = '<b style="font-size:24px;color:#E9C46A">تقویم پوری نہیں کھل سکی</b><span>نیچے کا بٹن دبائیں۔ آپ کا ریکارڈ اور ترتیبات محفوظ رہیں گی۔</span><button id="tqfixb" style="min-height:54px;border:0;border-radius:16px;background:#E9C46A;color:#1E1505;font-size:18px;font-weight:700">مرمت کر کے کھولیں</button><small dir="ltr" style="opacity:.7;font:12px/1.6 monospace;word-break:break-word"></small>';
+    d.querySelector('small').textContent = errs.join(' | ') || 'slow start';
+    document.body.appendChild(d);
+    window.TQ_SHOWN();
+    document.getElementById('tqfixb').onclick = function () {
+      try { localStorage.removeItem('smaa.upd.otaready'); if (window.SMAA_BUILD) localStorage.setItem('smaa.upd.otabad', String(window.SMAA_BUILD)); } catch (e) { /* storage off */ }
+      var w = W();
+      /* go back to the files that came inside the installed app */
+      if (w && w.setServerAssetPath) { try { w.setServerAssetPath({ path: 'public' }); w.persistServerBasePath(); } catch (e) { location.reload(); } setTimeout(function () { location.reload(); }, 1500); } else location.reload();
+    };
+  }
+  window.addEventListener('load', function () { setTimeout(show, 3000); });
+  setTimeout(show, 15000);
+})();
+</script>
 <div id="app">
+<div id="splash">
+  <svg width="120" height="120" viewBox="0 0 220 220" aria-hidden="true">
+    <circle cx="110" cy="110" r="106" fill="#10302B" stroke="#2A514A" stroke-width="1.5"/>
+    <rect x="38" y="38" width="144" height="144" fill="none" stroke="#E2B861" stroke-width="3"/>
+    <rect x="38" y="38" width="144" height="144" fill="none" stroke="#E2B861" stroke-width="3" transform="rotate(45 110 110)"/>
+    <circle cx="110" cy="110" r="30" fill="#0E2523" stroke="#2A514A" stroke-width="1.5"/>
+    <circle cx="110" cy="110" r="8" fill="#E2B861"/>
+  </svg>
+  <h1>تقویم</h1>
+  <div class="latin">TAQWEEM</div>
+  <div class="tag">قبلہ · تلاوت · اوقاتِ نماز · ہجری تقویم</div>
+  <div class="dev">Developed by SMAA</div>
+</div>
 
 <div id="views">
 
 <section id="tab-home" class="tab" aria-labelledby="h-home">
+  <div class="hero" id="hero" data-sky="night"><div class="sky" aria-hidden="true"></div>
   <div class="hh"><small id="hGreet">السلام علیکم</small><b id="h-home">—</b><span class="g" id="hGreg"></span></div>
   <button class="hnext" data-go="prayer"><span><small>اگلی نماز</small><span class="nm" id="hnName">—</span><span class="rm" id="hnRem"></span></span><span class="tm"><b id="hnTime" style="font-weight:600">—</b><span id="hnPer"></span></span></button>
+  <div class="hbar" aria-hidden="true"><i id="hBar"></i></div>
+  </div>
+  <div class="hstrip" id="hStrip"></div>
   <div class="hmini" id="hMini"></div>
+  <div class="hquick"><button data-go="more" data-open="secMosque">قریبی مساجد</button><button data-hadith>احادیث</button><button data-naat>نعت</button><button data-duas>مسنون دعائیں</button><button data-books>کتب خانہ</button><button data-tf>تفسیر</button><button data-mushaf>قرآن پڑھیں</button><button data-go="more" data-open="secTasbeeh">تسبیح</button><button data-go="more" data-open="secZakat">زکوٰۃ</button><button data-names>اسماء الحسنیٰ</button><button data-ttable>ماہانہ اوقات</button><button data-method>طریقۂ حساب</button><button data-ramadan>رمضان</button><button data-about>تعارف</button></div>
   <div class="fastnote" id="hFast" hidden></div>
   <button class="hday" id="hDay" data-hday><small>آج کی حدیث</small><div class="har" id="hdAr"></div><div class="hur" id="hdUr"></div></button>
   <div class="htiles">
@@ -416,7 +475,6 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <button class="htile" data-go="prayer"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>اوقاتِ نماز</b><small>پانچوں نمازیں اور یاد دہانی</small></span></button>
     <button class="htile" data-go="cal"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span><b>ہجری تقویم</b><small id="hOcc"></small></span></button>
   </div>
-  <div class="hquick"><button data-go="more" data-open="secMosque">قریبی مساجد</button><button data-hadith>احادیث</button><button data-naat>نعت</button><button data-duas>مسنون دعائیں</button><button data-books>کتب خانہ</button><button data-tf>تفسیر</button><button data-mushaf>قرآن پڑھیں</button><button data-go="more" data-open="secTasbeeh">تسبیح</button><button data-go="more" data-open="secZakat">زکوٰۃ</button><button data-names>اسماء الحسنیٰ</button><button data-ttable>ماہانہ اوقات</button><button data-method>طریقۂ حساب</button></div>
   <div class="credit">Developed by SMAA</div>
   <div class="sadqa"><div class="sd-ar">رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا</div><div>اے میرے رب! میرے والدین پر رحم فرما، جیسے انہوں نے بچپن میں مجھے پالا تھا۔</div><div class="sd-n">صدقۂ جاریہ: والد سید سراج الدین اشرف اور والدہ روشن آرا کے لیے<br>اللہ انہیں بخش دے۔ آمین</div></div>
 </section>
@@ -687,26 +745,13 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 
 <div id="toast" hidden role="status"></div>
 
-<div id="splash">
-  <svg width="120" height="120" viewBox="0 0 220 220" aria-hidden="true">
-    <circle cx="110" cy="110" r="106" fill="#10302B" stroke="#2A514A" stroke-width="1.5"/>
-    <rect x="38" y="38" width="144" height="144" fill="none" stroke="#E2B861" stroke-width="3"/>
-    <rect x="38" y="38" width="144" height="144" fill="none" stroke="#E2B861" stroke-width="3" transform="rotate(45 110 110)"/>
-    <circle cx="110" cy="110" r="30" fill="#0E2523" stroke="#2A514A" stroke-width="1.5"/>
-    <circle cx="110" cy="110" r="8" fill="#E2B861"/>
-  </svg>
-  <h1>تقویم</h1>
-  <div class="latin">TAQWEEM</div>
-  <div class="tag">قبلہ · تلاوت · اوقاتِ نماز · ہجری تقویم</div>
-  <div class="dev">Developed by SMAA</div>
-</div>
 
 </div>
 
 <div id="naat" hidden role="dialog" aria-label="نعت">
   <button class="back" id="nBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>واپس</button>
   <h1 id="nTitle" style="margin:0;font-size:22px;line-height:2">نعت و سلام</h1>
-  <img class="pban" src="img/madina.jpg" alt="مسجدِ نبوی، مدینہ منورہ" loading="lazy" decoding="async">
+  <img class="pban" src="img/p_nabawi.jpg" alt="مسجدِ نبوی، مدینہ منورہ" loading="lazy" decoding="async">
   <div class="hl" id="nBody"></div>
 </div>
 
@@ -793,24 +838,15 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 <script src="build.js"></script>
 <script src="remote.js"></script>
 <script src="updater.js"></script>
-<script src="seerat-data.js"></script>
-<script src="seerat-detail.js"></script>
-<script src="seerat-detail-a1.js"></script>
-<script src="seerat-detail-a2.js"></script>
-<script src="seerat-detail-s1.js"></script>
-<script src="seerat-detail-s2.js"></script>
-<script src="seerat-detail-h1.js"></script>
 <script src="app.js"></script>
 <script src="names.js"></script>
 <script src="daily.js"></script>
 <script src="extras.js"></script>
 <script src="plus.js"></script>
 <script src="dars.js"></script>
-<script src="seerat.js"></script>
-<script src="umrah-data.js"></script>
-<script src="umrah.js"></script>
 <script src="ramadan-data.js"></script>
 <script src="ramadan.js"></script>
 <script src="banners.js"></script>
+<script src="intro.js"></script>
 </body>
 </html>
