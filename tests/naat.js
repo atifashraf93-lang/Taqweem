@@ -5,15 +5,15 @@ srv.listen(8193,async()=>{const b=await chromium.launch();const p=await b.newPag
 await p.route(/googleapis|usercontent|github|google/,r=>r.abort());
 await p.goto('http://localhost:8193/index.html');await p.waitForTimeout(1500);
 await p.evaluate(()=>{const d=document.getElementById('dpop');if(d)d.hidden=true;document.querySelector('[data-naat]').click()});await p.waitForTimeout(400);
-const cnt=()=>p.evaluate(()=>[document.querySelectorAll('.ncard').length,[...document.querySelectorAll('.ncard b')].map(b=>b.textContent).slice(-12,-8).join('|')]);
+const cnt=()=>p.evaluate(()=>[document.querySelectorAll('#nRowsBox .srow').length,[...document.querySelectorAll('#nRowsBox .srow .u')].map(b=>b.textContent).slice(-12,-8).join('|')]);
 console.log('before',await cnt());
 await p.click('.nadd summary');await p.fill('#nAddT','میری نعت');await p.fill('#nAddU','https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing');await p.click('#nAddGo');await p.waitForTimeout(300);
 console.log('after',await cnt());
 await p.screenshot({path:'/tmp/n_list.png'});
-await p.evaluate(()=>{[...document.querySelectorAll('.ncard')].filter(b=>b.textContent.includes('میری نعت'))[0].click()});await p.waitForTimeout(300);
+await p.evaluate(()=>{[...document.querySelectorAll('#nRowsBox .srow')].filter(b=>b.textContent.includes('میری نعت'))[0].click()});await p.waitForTimeout(300);
 console.log('src',await p.evaluate(()=>[document.querySelector('.noaudio')&&1,!!document.getElementById('nPlay'),!!document.querySelector('[data-ndel]')]));
 await p.click('[data-ndel]');await p.waitForTimeout(300);console.log('deleted',await cnt());
 // drive entries
-await p.evaluate(()=>{[...document.querySelectorAll('.ncard')].filter(b=>b.textContent.includes('نعت ۲'))[0].click()});await p.waitForTimeout(300);
+await p.evaluate(()=>{[...document.querySelectorAll('#nRowsBox .srow')].filter(b=>b.textContent.includes('نعت ۲'))[0].click()});await p.waitForTimeout(300);
 console.log('drive src',await p.evaluate(()=>document.querySelector('audio')?'':'')||'', await p.evaluate(()=>!!document.getElementById('nPlay')));
 console.log('errors',JSON.stringify(errs));await b.close();srv.close();});

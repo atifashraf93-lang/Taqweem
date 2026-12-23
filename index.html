@@ -305,7 +305,27 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .hcard .hact button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .hnote { font-size: 12px; color: var(--muted); line-height: 2; margin: 12px 0 0; text-align: center; }
 
-/* naat */
+/* naat: the recitation look */
+.pscr { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 27; background: var(--bg); display: flex; flex-direction: column; padding: 16px 24px 24px; overflow-y: auto; }
+@supports (top: max(1px, 2px)) { .pscr { padding: max(16px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px)); } }
+.pscr[hidden], .minib[hidden] { display: none; }
+.minib { display: flex; flex: none; align-items: center; gap: 12px; min-height: 60px; margin: 0 -16px; padding: 6px 16px; background: var(--surface-hi); border-top: 1px solid var(--line); }
+@supports (top: max(1px, 2px)) { .minib { padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); } }
+.minib .open { flex: 1; min-width: 0; min-height: 48px; background: none; border: none; text-align: start; padding: 0; }
+.minib .u { display: block; font-size: 16px; line-height: 2.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#naat .srow .mid, #naat .srow .u { min-width: 0; } #naat .srow .u { line-height: 1.9; }
+.ntag { flex: none; font-size: 13px; line-height: 2; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: 0 12px; }
+#nFirst[hidden] { display: none; }
+.saw { font-size: .72em; }
+#nTitle { padding-bottom: 6px; }
+@media (max-height: 480px) { #nPl .cover { display: none; } }
+#nPl.silent .seek, #nPl.silent .ctrls, #nPl.silent .nsound, #nPl .pstate:empty { display: none; }
+#nPl.txt .cover { display: none; } #nPl.txt .pbody { justify-content: flex-start; }
+#nPl .ttl { font-size: 22px; text-wrap: balance; }
+#nText { align-self: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; text-align: center; }
+#nText[hidden] { display: none; }
+.nc { padding: 12px 0; font-size: 21px; line-height: 2.3; } .nc + .nc { border-top: 1px solid var(--line-soft); }
+.nc .ar { font-family: var(--arabic); font-size: 26px; line-height: 2.1; } .nc p { margin: 4px 0 0; font-size: 16px; line-height: 2.2; color: var(--muted); }
 
 #duas, #asalah, #books { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 25; background: var(--bg); display: flex; flex-direction: column; padding: 12px 16px 0; }
 @supports (top: max(1px, 2px)) { #duas, #asalah, #books { padding: max(12px, env(safe-area-inset-top, 0px)) 16px 0; } }
@@ -773,8 +793,31 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 <div id="naat" hidden role="dialog" aria-label="نعت">
   <button class="back" id="nBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>واپس</button>
   <h1 id="nTitle" style="margin:0;font-size:22px;line-height:2">نعت و سلام</h1>
-  <img class="pban" src="img/p_nabawi.jpg" alt="مسجدِ نبوی، مدینہ منورہ" loading="lazy" decoding="async">
+  <img class="pban" id="nBan" src="img/p_nabawi.jpg" alt="مسجدِ نبوی، مدینہ منورہ" loading="lazy" decoding="async">
   <div class="hl" id="nBody"></div>
+  <div id="nMini" class="minib" hidden><button class="open" id="nMiniOpen" aria-label="پلیئر کھولیں"><span class="u" id="nMiniT"></span></button><button class="pbtn" id="nMiniPlay" aria-label="چلائیں"></button></div>
+</div>
+
+<div id="nPl" class="pscr" hidden role="dialog" aria-label="نعت چل رہی ہے">
+  <button class="back" id="nPBack"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>فہرست</button>
+  <div class="pbody">
+    <svg class="cover" viewBox="0 0 220 220" aria-hidden="true">
+      <circle cx="110" cy="110" r="106" fill="#10302B" stroke="#2A514A" stroke-width="1.5"/>
+      <rect x="38" y="38" width="144" height="144" fill="none" stroke="#E2B861" stroke-width="2"/>
+      <rect x="38" y="38" width="144" height="144" fill="none" stroke="#E2B861" stroke-width="2" transform="rotate(45 110 110)"/>
+      <circle cx="110" cy="110" r="52" fill="#0E2523" stroke="#2A514A" stroke-width="1.5"/>
+      <text id="nPCover" x="110" y="124" text-anchor="middle" font-family="Amiri, serif" font-size="34" font-weight="700" fill="#F4EFE3"></text>
+    </svg>
+    <div class="ttl" id="nPT"></div>
+    <div class="art" id="nPA"></div>
+    <div class="pstate" id="nState" role="status" aria-live="polite"></div>
+    <div class="seek"><input type="range" id="nSeek" min="0" max="1000" value="0" aria-label="نعت میں مقام"><div class="times"><span id="nCur">0:00</span><span id="nDur">0:00</span></div></div>
+    <div class="ctrls"><button class="sk" id="nPrev" aria-label="پچھلی نعت"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5.5v13L9.5 12z"/></svg></button><button class="big" id="nPlay" aria-label="چلائیں"></button><button class="sk" id="nNext" aria-label="اگلی نعت"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5.5v13L14.5 12z"/></svg></button></div>
+    <div class="pchips nsound"><button id="nRepB" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></svg>دہرائیں</button><button id="nSlB" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span id="nSlTx">نیند ٹائمر</span></button></div>
+    <div id="nText" hidden></div>
+    <div class="pchips" id="nActs"></div>
+    <p class="hnote" id="nNote"></p>
+  </div>
 </div>
 
 <div id="tafseer" hidden role="dialog" aria-label="تفسیر">

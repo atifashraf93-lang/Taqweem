@@ -1,6 +1,10 @@
-/* Naat and salam: classical texts whose authors died long ago (public domain). Arabic items include an Urdu meaning.
-   To add a recording, put the mp3 in the naat/ folder and set audio: 'naat/<file>.mp3' on the entry. */
-window.NAATS = [
+/* Naat and salam. Written texts are classical poems whose authors died long ago; Arabic items include an Urdu meaning.
+   No recording is packed in the app: audio is streamed. Files of the naat/ folder come from jsDelivr (alt: GitHub itself), pinned to one commit. */
+(function () {
+  var A = 'https://cdn.jsdelivr.net/gh/atifashraf93-lang/Taqweem@c35512573572b56c56ae3b7d8d984f34698f7aa1/naat/', B = 'https://raw.githubusercontent.com/atifashraf93-lang/Taqweem/c35512573572b56c56ae3b7d8d984f34698f7aa1/naat/';
+  window.NAAT_SRC = function (l) { l.forEach(function (n) { var m = /^naat\/(.+)$/.exec(n.audio || ''); if (m) { n.audio = A + m[1]; n.alt = B + m[1]; } }); return l; };
+})();
+window.NAATS = window.NAAT_SRC([
   { id: 'mustafa', t: 'مصطفیٰ جانِ رحمت پہ لاکھوں سلام', poet: 'امام احمد رضا خان بریلوی رحمہ اللہ', kind: 'سلام', audio: null, v: [
     ['مصطفیٰ جانِ رحمت پہ لاکھوں سلام', 'شمعِ بزمِ ہدایت پہ لاکھوں سلام'],
     ['شہریارِ ارم تاجدارِ حرم', 'نوبہارِ شفاعت پہ لاکھوں سلام'],
@@ -51,14 +55,14 @@ window.NAATS = [
   { id: 'huzoor', t: 'حضور ایسا کوئی انتظام ہو جائے', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/huzoor.ogg', v: [] },
   { id: 'faslon', t: 'فاصلوں کو تکلف ہے ہم سے اگر', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/faslon.ogg', v: [] },
   { id: 'zahe', t: 'زہے مقدر حضور حق سے', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/zahe.ogg', v: [] },
-  /* streamed from the Drive folder (shared by link); the title can be changed later */
-  { id: 'drv-naat2', t: 'نعت ۲', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1Iq_-2MBpKLgY3Qv6mZH70r7TA9YoL-P5&export=download', drive: true, v: [] },
-  { id: 'drv-naat3', t: 'نعت ۳', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=17bQ_szE_T6cCe-Qfi0lp7BcmR6vSdhDL&export=download', drive: true, v: [] },
-  { id: 'drv-naat4', t: 'نعت ۴', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1JmoMCwXJNtlAsnR1aMYyRMg8snz5G95-&export=download', drive: true, v: [] },
-  { id: 'drv-naat5', t: 'نعت ۵', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1rg5eU_gfGJ93CnvOfVGaDSAAud8hOaY6&export=download', drive: true, v: [] },
-  { id: 'drv-naat6', t: 'نعت ۶', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1G65fKJOTlyl-xLlfUDvuLJ8lrTl4uqnE&export=download', drive: true, v: [] },
-  { id: 'drv-naat7', t: 'نعت ۷', poet: '', kind: 'نعت', audio: 'https://drive.usercontent.google.com/download?id=1DR5gOM9h5GLtEAwmIYZQPpwyHNO-BrKH&export=download', drive: true, v: [] },
+  /* came from the Drive folder; Drive itself does not play inside an app, so the files sit with the others */
+  { id: 'drv-naat2', t: 'نعت ۲', poet: '', kind: 'نعت', audio: 'naat/naat2.mp3', v: [] },
+  { id: 'drv-naat3', t: 'نعت ۳', poet: '', kind: 'نعت', audio: 'naat/naat3.mp3', v: [] },
+  { id: 'drv-naat4', t: 'نعت ۴', poet: '', kind: 'نعت', audio: 'naat/naat4.mp3', v: [] },
+  { id: 'drv-naat5', t: 'نعت ۵', poet: '', kind: 'نعت', audio: 'naat/naat5.mp3', v: [] },
+  { id: 'drv-naat6', t: 'نعت ۶', poet: '', kind: 'نعت', audio: 'naat/naat6.mp3', v: [] },
+  { id: 'drv-naat7', t: 'نعت ۷', poet: '', kind: 'نعت', audio: 'naat/naat7.mp3', v: [] },
   { id: 'hamd1', t: 'اے خدا ذات کا اپنی', poet: 'مظفر وارثی رحمہ اللہ', kind: 'حمد', audio: 'naat/hamd1.ogg', v: [] },
   { id: 'hamd2', t: 'اے ہمارے خدا تو ہے', poet: 'مظفر وارثی رحمہ اللہ', kind: 'حمد', audio: 'naat/hamd2.ogg', v: [] },
   { id: 'hamd3', t: 'اے خدا اے خدا', poet: 'مظفر وارثی رحمہ اللہ', kind: 'حمد', audio: 'naat/hamd3.ogg', v: [] }
-];
+]);

@@ -24,7 +24,6 @@ jobs:
           cp index.html core.js data.js hadith.js naat.js duas.js books.js remote.js qdata.js app.js mosques-pk.js manifest.webmanifest icon.svg icon-192.png icon-512.png azan.mp3 quran-ar.txt desktop/app/
           cp -r audio desktop/app/audio
           cp -r fonts desktop/app/fonts
-          if [ -d naat ]; then cp -r naat desktop/app/naat; fi
           if [ -f translation-ur.txt ]; then cp translation-ur.txt translation-ur-jal.txt desktop/app/; fi
           cp icon-512.png desktop/icon.png
       - name: Build installer
