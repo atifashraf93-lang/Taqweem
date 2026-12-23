@@ -1681,44 +1681,53 @@
   }
   function nTime(s) { if (!isFinite(s)) return '0:00'; s = Math.floor(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   /* ---------- naat: same screens as the recitation (list, small player, full player); every recording is streamed ---------- */
-  var nBlob = '', nBan = $('#nBan'), nNow = null, nView = [], nFil = 'all', nSub = false, nTry = 0, nRep = false, nSl = 0, nSlT = 0, nDrag = false, miniWho = 'q';
+  var nBlob = '', nBan = $('#nBan'), nNow = null, nView = [], nFil = store('nby') || 'all', nSub = false, nTry = 0, nRep = false, nSl = 0, nSlT = 0, nDrag = false, miniWho = 'q';
   function isHamd(n) { return n.kind.indexOf('حمد') === 0; }
   function nAr(n) { return n.kind.indexOf('عربی') > -1; }
   function nSort(n) { return n.arc ? 'آڈیو' : isHamd(n) ? 'حمد' : n.kind.indexOf('سلام') === 0 ? 'سلام' : 'نعت'; }
   function nT(t) { return hEsc(t).replace(/ﷺ/g, '<span class="saw">ﷺ</span>'); }
   function nFind(id) { for (var i = 0; i < NT.length; i++) if (NT[i].id === id) return NT[i]; return null; }
   function nName(p) { return String(p || '').replace(/ رحمہ اللہ$/, ''); }
-  function nFilters() {
-    var f = [['all', 'سب', function () { return true; }]], seen = {};
-    NT.forEach(function (n) { var p = n.audio && nName(n.poet); if (p) seen[p] = (seen[p] || 0) + 1; });
-    Object.keys(seen).forEach(function (p) { if (seen[p] > 1) f.push(['p:' + p, p, function (n) { return n.audio && nName(n.poet) === p; }]); });
-    f.push(['hamd', 'حمد', isHamd]);
-    if (NT.some(function (n) { return typeof n.mine === 'number'; })) f.push(['mine', 'میری نعتیں', function (n) { return typeof n.mine === 'number'; }]);
-    f.push(['text', 'لکھا ہوا کلام', function (n) { return n.v.length > 0; }]);
-    return f;
+  /* who recites: chosen at the top like the qari of the recitation; groups and names always in the same order */
+  var NBY = [['مظفر وارثی', 'نعت خواں اور شاعر · پاکستان'], ['قاری وحید ظفر قاسمی', 'قاری اور نعت خواں · پاکستان']];
+  function nBy(n) { return typeof n.mine === 'number' ? '~mine' : n.arc ? '~arc' : n.audio ? nName(n.poet) || '~other' : '~text'; }
+  function nGroups() {
+    var by = {}, L = [], more = [];
+    NT.forEach(function (n) { var k = nBy(n); (by[k] = by[k] || []).push(n); });
+    Object.keys(by).forEach(function (k) { by[k].sort(function (x, y) { return isHamd(y) - isHamd(x) || (k.charAt(0) === '~' && k !== '~other' ? 0 : x.t.localeCompare(y.t, 'ur', { numeric: true })); }); });
+    NBY.forEach(function (r) { if (by[r[0]]) L.push([r[0], r[0], r[1], by[r[0]]]); });
+    Object.keys(by).forEach(function (k) { if (k.charAt(0) !== '~' && !NBY.some(function (r) { return r[0] === k; })) more.push([k, k, 'نعت خواں', by[k]]); });
+    return L.concat(more, [['~other', 'دیگر نعت خواں', 'نعت خواں کا نام درج نہیں', by['~other']], ['~mine', 'میری نعتیں', 'آپ کی شامل کی ہوئی', by['~mine']], ['~arc', 'انٹرنیٹ سے', 'Internet Archive کی تلاش سے', by['~arc']], ['~text', 'لکھا ہوا کلام', 'پڑھنے کے لیے، آڈیو کے بغیر', by['~text']]].filter(function (g) { return g[3]; }));
+  }
+  function nPick() { var G = nGroups(); return G.filter(function (g) { return g[0] === nFil; })[0] || null; }
+  function nRow(n, i) {
+    return '<button class="srow' + (nNow && nNow.id === n.id ? ' playing' : '') + '" data-nid="' + hEsc(n.id) + '"><span class="num">' + ur(i + 1) + '</span><span class="mid"><span class="u">' + nT(n.t) + '</span><span class="a">' + (n.audio || !n.poet ? '' : hEsc(nName(n.poet)) + ' · ') + hEsc(n.kind) + '</span></span></button>';
   }
   function nRows() {
-    var f = nFilters().filter(function (x) { return x[0] === nFil; })[0] || nFilters()[0], q = $('#nSearch') ? norm($('#nSearch').value) : '';
-    nView = NT.filter(f[2]).filter(function (n) { return !q || norm(n.t + ' ' + n.poet + ' ' + n.kind).indexOf(q) > -1; });
-    $('#nRowsBox').innerHTML = nView.length ? nView.map(function (n, i) {
-      return '<button class="srow' + (nNow && nNow.id === n.id ? ' playing' : '') + '" data-nid="' + hEsc(n.id) + '"><span class="num">' + ur(i + 1) + '</span><span class="mid"><span class="u">' + nT(n.t) + '</span><span class="a">' + (n.poet ? hEsc(nName(n.poet)) + ' · ' : '') + hEsc(n.kind) + '</span></span>' + (n.audio ? '' : '<span class="ntag">متن</span>') + '</button>';
-    }).join('') : '<div class="empty">کوئی نعت نہیں ملی۔</div>';
+    var one = nPick(), q = $('#nSearch') ? norm($('#nSearch').value) : '', G = one && !q ? [one] : nGroups(), h = '';
+    nView = [];
+    G.forEach(function (g) {
+      var l = g[3].filter(function (n) { return !q || norm(n.t + ' ' + n.poet + ' ' + n.kind).indexOf(q) > -1; }); if (!l.length) return;
+      nView = nView.concat(l); h += (G.length > 1 ? '<h2 class="ngh">' + hEsc(g[1]) + '<small>' + ur(l.length) + '</small></h2>' : '') + l.map(nRow).join('');
+    });
+    $('#nRowsBox').innerHTML = h || '<div class="empty">کوئی نعت نہیں ملی۔</div>';
   }
   function nHead() {
-    var fs = nFilters(), f = fs.filter(function (x) { return x[0] === nFil; })[0] || fs[0], l = NT.filter(f[2]), last = nNow || nFind(store('nlast'));
-    if (last && !last.audio) last = null;
-    $('#nAv').textContent = f[0] === 'all' ? 'ن' : f[1].replace(/^(قاری|امام)\s+/, '').charAt(0);
-    $('#nNm').textContent = f[0] === 'all' ? 'نعت، حمد اور سلام' : f[1];
-    $('#nDs').textContent = ur(l.length) + ' کلام' + (l.some(function (n) { return n.audio; }) ? ' · آڈیو انٹرنیٹ سے' : '');
-    $('#nChips').innerHTML = fs.map(function (x) { return '<button data-nf="' + hEsc(x[0]) + '" aria-pressed="' + (x[0] === f[0]) + '">' + hEsc(x[1]) + '</button>'; }).join('');
-    var first = last || l.filter(function (n) { return n.audio; })[0];
-    $('#nFirst').hidden = !first; if (first) { $('#nFirst').dataset.nid = first.id; $('#nFirstTxt').textContent = first.t + (last ? ' سے جاری رکھیں' : ' سے چلائیں'); }
+    var G = nGroups(), g = nPick(), all = !g, l = g ? g[3] : NT.filter(function (n) { return n.audio; }), last = nNow || nFind(store('nlast'));
+    if (last && (!last.audio || (g && l.indexOf(last) < 0))) last = null;
+    $('#nAv').textContent = all ? 'ن' : g[1].replace(/^(قاری|امام)\s+/, '').charAt(0);
+    $('#nNm').textContent = all ? 'تمام نعت خواں' : g[1];
+    $('#nDs').textContent = (all ? '' : g[2] + ' · ') + ur(l.length) + (g && g[0] === '~text' ? ' کلام' : ' آڈیو');
+    $('#nChips').innerHTML = [['all', 'سب']].concat(G).map(function (x) { return '<button data-nf="' + hEsc(x[0]) + '" aria-pressed="' + (all ? x[0] === 'all' : x[0] === g[0]) + '">' + hEsc(x[1].replace(/^قاری\s+/, '')) + '</button>'; }).join('');
+    var on = $('#nChips [aria-pressed="true"]'); if (on && $('#nChips').offsetParent) $('#nChips').scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - $('#nChips').getBoundingClientRect().left - $('#nChips').offsetWidth / 2;
+    var first = last || (all ? G[0][3] : l).filter(function (n) { return n.audio; })[0];
+    $('#nFirst').hidden = !first; if (first) { $('#nFirst').dataset.nid = first.id; $('#nFirstTxt').textContent = (last ? 'جاری رکھیں: ' : 'چلائیں: ') + first.t; }
   }
   function nList() {
     nBuild(); nSub = false; if (nNow && !nFind(nNow.id)) NT.push(nNow);
-    $('#nBody').innerHTML = '<div id="nTop"></div><div class="reciter"><div class="who"><div class="avatar" id="nAv" aria-hidden="true"></div><div><span class="nm" id="nNm"></span><span class="ds" id="nDs"></span></div></div><div class="qlist" id="nChips" role="group" aria-label="فہرست چنیں"></div>' +
+    $('#nBody').innerHTML = '<div id="nTop"></div><div class="reciter"><div class="who"><div class="avatar" id="nAv" aria-hidden="true"></div><div><span class="nm" id="nNm"></span><span class="ds" id="nDs"></span></div></div><div class="qlist" id="nChips" role="group" aria-label="نعت خواں چنیں"></div>' +
       '<button class="btn" id="nFirst"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span id="nFirstTxt"></span></button></div>' +
-      '<div class="search"><input id="nSearch" type="search" placeholder="نعت یا شاعر تلاش کریں" aria-label="نعت تلاش کریں" autocomplete="off"></div><div id="nRowsBox"></div>' +
+      '<div class="search"><input id="nSearch" type="search" placeholder="نعت یا نعت خواں تلاش کریں" aria-label="نعت تلاش کریں" autocomplete="off"></div><div id="nRowsBox"></div>' +
       '<details class="nadd" id="nArc"' + (iaState.res.length ? ' open' : '') + '><summary>انٹرنیٹ پر مزید نعتیں تلاش کریں</summary><div class="xf"><input id="nArcQ" type="search" placeholder="مثلاً naat، نعت، hamd" value="' + hEsc(iaState.q || '') + '"></div><label class="nfree"><input type="checkbox" id="nArcFree"' + (iaState.free ? ' checked' : '') + '> صرف کھلے لائسنس / پبلک ڈومین والی ریکارڈنگ</label><button class="btn ghost" id="nArcGo" style="margin-top:8px">تلاش کریں</button><div id="nArcRes">' + iaResHtml() + '</div><p class="hnote" style="margin:6px 0 0">آڈیو Internet Archive سے براہِ راست چلتی ہے۔ حقوق کی ذمہ داری وہاں اپلوڈ کرنے والے کی ہے۔</p></details>' +
       '<details class="nadd"><summary>اپنی نعت شامل کریں (لنک سے)</summary><div class="xf"><input id="nAddT" placeholder="نعت کا نام"></div><div class="xf"><input id="nAddU" type="url" inputmode="url" placeholder="Google Drive کا شیئر لنک یا mp3 کا https لنک" style="direction:ltr"></div><button class="btn ghost" id="nAddGo" style="margin-top:8px">شامل کریں</button><p class="hnote" style="margin:6px 0 0">Drive فائل کو "Anyone with the link" پر شیئر ہونا چاہیے۔ یوٹیوب لنک یہاں نہیں چلتے۔</p></details>' +
       '<p class="hnote">لکھے ہوئے کلام کے اشعار منتخب ہیں۔ مکمل اور درست متن کے لیے مستند دیوان سے ملا لیں۔</p>';
@@ -1833,7 +1842,7 @@
   function nMine(f) { try { var L = JSON.parse(localStorage.getItem('taqweem.naatMine') || '[]') || []; if (f(L) === false) return false; localStorage.setItem('taqweem.naatMine', JSON.stringify(L)); return true; } catch (x) { toast('محفوظ نہیں ہو سکا'); return false; } }
   $('#naat').addEventListener('click', function (e) {
     var t = e.target.closest('[data-nid]'); if (t) { var it0 = nFind(t.dataset.nid); if (!it0) return; if (nNow && nNow.id === it0.id && it0.audio && !naatAudio.error) { if (naatAudio.paused) nToggle(); } else nPlayIt(it0); nOpenPl(); return; }
-    t = e.target.closest('[data-nf]'); if (t) { nFil = t.dataset.nf; nHead(); nRows(); return; }
+    t = e.target.closest('[data-nf]'); if (t) { nFil = t.dataset.nf; store('nby', nFil); nHead(); nRows(); return; }
     if (e.target.closest('#nArcGo')) {
       var q = $('#nArcQ').value.trim(); if (!q) { toast('تلاش کا لفظ لکھیں'); return; }
       iaState.q = q; iaState.free = $('#nArcFree').checked; iaState.msg = 'تلاش ہو رہی ہے…'; iaState.res = []; $('#nArcRes').innerHTML = iaResHtml();
@@ -1856,7 +1865,7 @@
     if (e.target.closest('#nAddGo')) {
       var nm = $('#nAddT').value.trim(), url = nDirect($('#nAddU').value);
       if (!nm || !url) { toast('نام اور درست https لنک درکار ہے'); return; }
-      if (nMine(function (L) { L.push({ t: nm, url: url }); })) { toast('نعت شامل ہو گئی'); nFil = 'mine'; nList(); }
+      if (nMine(function (L) { L.push({ t: nm, url: url }); })) { toast('نعت شامل ہو گئی'); nFil = '~mine'; nList(); }
     }
   });
   $('#nPl').addEventListener('click', function (e) {
