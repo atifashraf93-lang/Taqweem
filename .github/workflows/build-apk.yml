@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [test-naat-list]
+    paths-ignore: ['.github/workflows/names.yml', '.github/workflows/build-apk.yml']
   workflow_dispatch:
 
 jobs:

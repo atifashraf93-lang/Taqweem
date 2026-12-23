@@ -9,11 +9,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
         f: [naat5.mp3, naat6.mp3, naat7.mp3, jehal.ogg, azan.ogg]
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q faster-whisper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q faster-whisper 'av<15'
       - run: |
           cat > t.py <<'P'
           import sys
