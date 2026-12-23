@@ -358,7 +358,8 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .sadqa{margin:18px 0 8px;padding:12px 14px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:13px;line-height:2.1}.sadqa .sd-ar{font-family:var(--arabic);font-size:19px;color:var(--accent);line-height:2.2}.sadqa .sd-n{margin-top:4px}
 
 #player.txt .cover { display: none; }
-#player.txt #pTrans { max-height: 46vh; overflow-y: auto; }
+#player.txt #pTrans { max-height: 60vh; overflow-y: auto; }
+#player.txt:not(.full) .pbody { justify-content: flex-start; gap: 8px; } #player.txt:not(.full) .pstate:empty { display: none; }
 .qbis { text-align: center; font-family: var(--arabic); line-height: 2.2; color: var(--accent); padding: 6px 0; }
 .qa { padding: 8px 10px; margin-top: 6px; border-radius: 14px; border: 1px solid transparent; }
 .qa.on { background: var(--surface-hi); border-color: var(--accent); }
@@ -366,6 +367,26 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 .qn { color: var(--accent); font-size: .6em; }
 .qa p { margin: 0; font-size: 16px; line-height: 2.2; color: var(--muted); }
 .qa.on p { color: var(--text); }
+.qa { cursor: pointer; }
+.qbis.on { color: var(--text); }
+.qa.on.ar p, .qa.on.ur .qar { opacity: .5; }
+.qa.on.ur p { color: var(--accent); }
+/* big reading screen: the text gets the whole phone, the buttons stay in one thin strip */
+#player #pTrans { padding-top: 0; }
+#player.full { position: fixed; z-index: 60; padding: max(6px, env(safe-area-inset-top, 0px)) 10px max(8px, env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+#player.full .pbody { min-height: 0; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 0; }
+#player.full .art, #player.full .pchips, #player.full .pmodes, #player.full .pstate:empty { display: none; }
+#player.full .ttl { position: absolute; top: max(6px, env(safe-area-inset-top, 0px)); left: 16px; font-size: 18px; line-height: 44px; }
+#player.full #pTrans { order: 1; flex: 1; min-height: 0; max-height: none; margin: 0; padding: 0 max(8px, calc(50% - 460px)) 40px; }
+#player.full .pstate { order: 2; min-height: 0; } #player.full .seek { order: 3; } #player.full .ctrls { order: 4; }
+#player.full .times { margin-top: -8px; } #player.full .ctrls { margin-top: -22px; } #player.full .ctrls .big { width: 60px; height: 60px; }
+#player.full .qa { padding: 10px 12px; opacity: .62; transition: opacity .3s; } #player.full .qa.on { opacity: 1; }
+#player.full .qa p { line-height: 2.1; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #player.full .pbody { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 14px; align-items: center; }
+  #player.full #pTrans { grid-column: 1 / -1; align-self: stretch; } #player.full .ctrls { margin: 0; gap: 8px; order: 2; } #player.full .ctrls .big { width: 46px; height: 46px; } #player.full .ctrls .sk { width: 42px; height: 42px; }
+  #player.full .pstate { position: absolute; bottom: 54px; right: 16px; }
+}
 .qa p.uo { color: var(--text); line-height: 2.5; }
 .qtools:first-child { top: 0; }
 .qtools { display: flex; gap: 8px; justify-content: center; position: sticky; top: 0; background: var(--surface); padding: 6px 0; z-index: 1; }
@@ -723,6 +744,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     </div>
     <div class="pchips">
       <button id="pRepeat" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></svg>دہرائیں</button>
+      <button id="pFull"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>بڑی اسکرین</button>
       <button id="pTransBtn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/></svg>ترجمہ</button>
       <button id="pSleep" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span id="pSleepTxt">نیند ٹائمر</span></button>
     </div>

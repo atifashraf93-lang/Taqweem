@@ -794,15 +794,49 @@
   var URDU_BASE = 'https://www.nooresunnat.com/Audio/Complete%20Quran/Shuraim-Sudais-Urdu/';
   function srcUrdu(n) { return URDU_BASE + URDU_AUDIO[n - 1] + '.mp3'; }
   function audioMode() { return store('amode') === 'ur' ? 'ur' : 'ar'; }
+  /* Arabic + Urdu: one small file per ayah (everyayah.com), so the voice and the text on the screen can never drift apart.
+     The Urdu voice is Shamshad Ali Khan reading the Jalandhry translation; the same translation is shown while it plays. */
+  var EA = 'https://everyayah.com/data/', EA_UR = 'translations/urdu_shamshad_ali_khan_46kbps', EA_AR = {
+    sds: 'Abdurrahmaan_As-Sudais_192kbps', maher: 'MaherAlMuaiqly128kbps', yasser: 'Yasser_Ad-Dussary_128kbps', shur: 'Saood_ash-Shuraym_128kbps', afs: 'Alafasy_128kbps',
+    s_gmd: 'Ghamadi_40kbps', ajm: 'ahmed_ibn_ali_al_ajamy_128kbps', basit: 'Abdul_Basit_Murattal_192kbps', basit_m: 'Abdul_Basit_Mujawwad_128kbps', minsh: 'Minshawy_Murattal_128kbps', husr: 'Husary_128kbps' };
+  /* reciter id -> number of his recording in the mp3quran.net list of ayah times (checked against the files the app plays) */
+  var READ = { sds: 54, maher: 102, yasser: 92, shur: 31, afs: 123, s_gmd: 30, ajm: 5, basit: 53, basit_m: 51, minsh: 112, husr: 118 };
+  function clipList(n) {
+    var l = [], c = SURAHS[n - 1][2];
+    if (n !== 1 && n !== 9) l.push({ i: -1, l: 'ar' });
+    for (var i = 0; i < c; i++) l.push({ i: i, l: 'ar' }, { i: i, l: 'ur' });
+    return l;
+  }
+  function clipUrl(n, it) {
+    var f = it.l === 'ur' ? EA_UR : EA_AR[reciter()[0]];
+    return EA + f + '/' + (it.i < 0 ? '001001' : String(n).padStart(3, '0') + String(it.i + 1).padStart(3, '0')) + '.mp3';
+  }
+  var ahead = new Audio(); ahead.preload = 'auto';
+  function playAyah(k) {
+    var v = player.v; if (!v || !v[k]) return;
+    player.vk = k; player.vr = 0;
+    audio.src = clipUrl(player.n, v[k]);
+    var p = audio.play();
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === 'NotAllowedError') setState('چلانے کے لیے پلے کا بٹن دبائیں'); });
+    if (v[k + 1]) ahead.src = clipUrl(player.n, v[k + 1]); /* the next ayah is already loading */
+    store('pos', { n: player.n, k: k });
+    paintHl(false);
+  }
+  function clipOf(i) { for (var k = 0; k < player.v.length; k++) if (player.v[k].i === i) return k; return 0; }
+  function vShow(f) {
+    var it = player.v[Math.min(player.v.length - 1, Math.floor(f * player.v.length))];
+    $('#pCur').textContent = it.i < 0 ? 'بسم اللہ' : 'آیت ' + ur(it.i + 1); $('#pDur').textContent = ur(SURAHS[player.n - 1][2]) + ' آیات';
+  }
   function srcMp3Quran(n) { return 'https://' + reciter()[3] + '/' + String(n).padStart(3, '0') + '.mp3'; }
 
   function resolveFallback(n) {
     var qid = reciter()[4]; if (!qid) return Promise.resolve(null);
-    return fetch('https://api.quran.com/api/v4/chapter_recitations/' + qid + '/' + n)
+    return fetch('https://api.quran.com/api/v4/chapter_recitations/' + qid + '/' + n + '?segments=true')
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var u = j && j.audio_file && j.audio_file.audio_url;
         if (!u) return null;
+        player.ft = (j.audio_file.timestamps || []).map(function (t) { return [+String(t.verse_key).split(':')[1] - 1, t.timestamp_from]; });
         return /^https?:/.test(u) ? u : 'https://download.quranicaudio.com/' + u.replace(/^\/+/, '');
       })
       .catch(function () { return null; });
@@ -865,7 +899,7 @@
     if (!s) return;
     $('#pCover').textContent = s[1];
     $('#pTitle').textContent = 'سورۃ ' + s[0];
-    $('#pArt').textContent = (audioMode() === 'ur' ? 'السدیس و الشریم · اردو ترجمہ کے ساتھ' : reciter()[1]) + ' · ' + ur(s[2]) + ' آیات';
+    $('#pArt').textContent = (audioMode() === 'ur' ? reciter()[1] + ' · اردو: شمشاد علی خان' : reciter()[1]) + ' · ' + ur(s[2]) + ' آیات';
     $('#miniAr').textContent = s[1];
     $('#miniU').textContent = s[0];
     $('#mini').hidden = false;
@@ -875,23 +909,27 @@
     if (state.tab === 'recite') renderSurahs();
     if (typeof renderTranslation === 'function' && transOpen) renderTranslation();
     if ('mediaSession' in navigator && window.MediaMetadata) {
-      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورۃ ' + s[0], artist: audioMode() === 'ur' ? 'السدیس و الشریم (اردو ترجمہ)' : reciter()[1], album: 'تقویم' }); } catch (e) { /* ignore */ }
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'سورۃ ' + s[0], artist: reciter()[1] + (audioMode() === 'ur' ? ' (اردو ترجمہ کے ساتھ)' : ''), album: 'تقویم' }); } catch (e) { /* ignore */ }
     }
   }
 
-  function playSurah(n) {
+  function playSurah(n, at) {
     if (n < 1 || n > 114) return;
     player.n = n;
     player.token++;
+    player.am = audioMode(); player.v = player.am === 'ur' ? clipList(n) : null; player.ft = null; player.go = null; player.vk = !player.v || !at ? 0 : at.k != null ? Math.min(at.k, player.v.length - 1) : clipOf(at.i);
+    hl.t = null; hl.i = -2;
     store('last', n);
     updateNowPlaying();
     setState('لوڈ ہو رہا ہے…');
     $('#pSeek').value = 0; $('#pSeek').style.setProperty('--p', '0%');
     $('#pCur').textContent = fmtTime(0); $('#pDur').textContent = fmtTime(0);
-    player.am = audioMode();
-    player.sources = [player.am === 'ur' ? srcUrdu(n) : srcMp3Quran(n)];
+    if (player.v) { vShow(0); playAyah(player.vk); updatePlayUI(); return; }
+    if (at && at.i > 0) player.go = at.i;
+    player.sources = [srcMp3Quran(n)];
     player.si = 0;
-    player.fallbackTried = player.am === 'ur'; /* the fallback server only has the Arabic recitation */
+    loadTimes(n);
+    player.fallbackTried = false;
     audio.src = player.sources[0];
     var p = audio.play();
     if (p && p.catch) p.catch(function (err) {
@@ -902,6 +940,14 @@
 
   function tryNextSource() {
     var tok = player.token;
+    if (player.v) {
+      if (player.vr < 2) { player.vr++; setTimeout(function () { if (tok === player.token && player.v) { audio.src = clipUrl(player.n, player.v[player.vk]); audio.play().catch(function () { /* handled by error event */ }); } }, 900 * player.vr); return; }
+      if (navigator.onLine === false) { setState('انٹرنیٹ نہیں ہے۔ آ جائے تو پلے دبائیں، تلاوت اسی آیت سے چلے گی۔', true); updatePlayUI(); return; }
+      /* the ayah-by-ayah server is not answering: play the older one-file recording with Urdu, without following the text */
+      player.v = null; player.sources = [srcUrdu(player.n)]; player.si = 0; player.fallbackTried = true; hl.t = null;
+      audio.src = player.sources[0]; audio.play().catch(function () { /* handled by error event */ });
+      toast('متبادل آڈیو چل رہی ہے، اس میں آیت نمایاں نہیں ہو گی'); return;
+    }
     if (player.si + 1 < player.sources.length) {
       player.si++;
       audio.src = player.sources[player.si];
@@ -914,6 +960,7 @@
         if (tok !== player.token) return;
         if (u && player.sources.indexOf(u) < 0) {
           player.sources.push(u); player.si = player.sources.length - 1;
+          hl.t = player.ft && player.ft.length ? player.ft : null; player.token++; /* this server's file has its own ayah times */
           audio.src = u;
           audio.play().catch(function () { setState('چلانے کے لیے پلے کا بٹن دبائیں'); });
         } else {
@@ -931,10 +978,19 @@
   audio.addEventListener('waiting', function () { setState('لوڈ ہو رہا ہے…'); });
   audio.addEventListener('pause', updatePlayUI);
   audio.addEventListener('play', updatePlayUI);
-  audio.addEventListener('loadedmetadata', function () { $('#pDur').textContent = fmtTime(audio.duration); });
+  audio.addEventListener('loadedmetadata', function () {
+    if (player.v) return;
+    $('#pDur').textContent = fmtTime(audio.duration);
+    if (player.go) startAyah();
+  });
   audio.addEventListener('timeupdate', function () {
     if (player.dragging) return;
     var d = audio.duration, c = audio.currentTime;
+    if (player.v) {
+      var f = (player.vk + (d > 0 && isFinite(d) ? c / d : 0)) / player.v.length;
+      vShow(player.vk / player.v.length + 1e-6);
+      $('#pSeek').value = f * 1000; $('#pSeek').style.setProperty('--p', (f * 100) + '%'); return;
+    }
     if (player.n && Math.floor(c) % 5 === 0) store('pos', { n: player.n, t: Math.floor(c) });
     $('#pCur').textContent = fmtTime(c);
     if (isFinite(d) && d > 0) {
@@ -944,6 +1000,8 @@
     }
   });
   audio.addEventListener('ended', function () {
+    if (player.v && player.vk + 1 < player.v.length) { playAyah(player.vk + 1); return; }
+    if (player.v && player.repeat) { playAyah(0); return; }
     if (player.repeat) { audio.currentTime = 0; audio.play(); return; }
     if (player.n < 114) playSurah(player.n + 1);
     else { updatePlayUI(); setState(''); }
@@ -962,8 +1020,9 @@
   $('#pNext').addEventListener('click', function () { playSurah(player.n + 1); });
   $('#playFirst').addEventListener('click', function () {
     var n = store('last') || 1, pos = store('pos');
+    if (pos && pos.n === n && pos.k > 0 && audioMode() === 'ur') { playSurah(n, { k: pos.k }); openPlayer(); return; }
     playSurah(n); openPlayer();
-    if (pos && pos.n === n && pos.t > 10) {
+    if (pos && pos.n === n && pos.t > 10 && !player.v) {
       audio.addEventListener('loadedmetadata', function () { try { audio.currentTime = pos.t; } catch (e) { /* ignore */ } }, { once: true });
     }
   });
@@ -973,10 +1032,12 @@
     player.dragging = true;
     var d = audio.duration;
     seek.style.setProperty('--p', (seek.value / 10) + '%');
+    if (player.v) { vShow(seek.value / 1000); return; }
     if (isFinite(d)) $('#pCur').textContent = fmtTime(seek.value / 1000 * d);
   });
   seek.addEventListener('change', function () {
     var d = audio.duration;
+    if (player.v) { player.dragging = false; playAyah(clipOf(player.v[Math.min(player.v.length - 1, Math.floor(seek.value / 1000 * player.v.length))].i)); return; }
     if (isFinite(d) && d > 0) audio.currentTime = seek.value / 1000 * d;
     player.dragging = false;
   });
@@ -1000,8 +1061,34 @@
     $('#pSleepTxt').textContent = player.sleep ? ur(player.sleep) + ' منٹ' : 'نیند ٹائمر';
   });
 
-  function openPlayer() { if (player.n) $('#player').hidden = false; }
-  function closePlayer() { $('#player').hidden = true; }
+  function openPlayer() {
+    if (!player.n) return;
+    $('#player').hidden = false;
+    if (!transOpen && store('ptext') !== false) { transOpen = true; $('#pTransBtn').setAttribute('aria-pressed', 'true'); }
+    if (transOpen && store('pfull') !== false) setFull(true); else { renderTranslation(); awake(); }
+  }
+  function closePlayer() { $('#player').hidden = true; awake(); }
+
+  /* ---------- big reading screen ---------- */
+  var full = false, wl = null;
+  /* the phone must not go dark while someone is reading along */
+  function awake() {
+    var want = !audio.paused && transOpen && !$('#player').hidden && document.visibilityState === 'visible';
+    if (!('wakeLock' in navigator)) return;
+    if (want && !wl) { wl = 'wait'; navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; }); awake(); }).catch(function () { wl = null; }); }
+    else if (!want && wl && wl !== 'wait') { var l = wl; wl = null; l.release().catch(function () { /* already released */ }); }
+  }
+  document.addEventListener('visibilitychange', awake);
+  audio.addEventListener('play', awake); audio.addEventListener('pause', awake);
+  function setFull(on) {
+    full = on; $('#player').classList.toggle('full', on);
+    if (on && !transOpen) { transOpen = true; $('#pTransBtn').setAttribute('aria-pressed', 'true'); }
+    renderTranslation(); awake();
+  }
+  $('#pFull').addEventListener('click', function () { store('pfull', true); setFull(true); });
+  $('#pTrans').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#pSmall')) { store('pfull', false); setFull(false); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#player').hidden) closePlayer(); });
+  window.addEventListener('resize', function () { if (transOpen && !$('#player').hidden) setTimeout(function () { hold = 0; follow(true); }, 250); });
   $('#pBack').addEventListener('click', closePlayer);
   $('#miniOpen').addEventListener('click', openPlayer);
 
@@ -1053,7 +1140,54 @@
     return true;
   }
 
-  var arab = null, hl = { n: 0, i: -1, w: null };
+  var arab = null, transJ = null, jLoad = null, hold = 0; /* transJ: Jalandhry, the translation that is read aloud */
+  function needJ() {
+    if (transJ || jLoad || !window.fetch) return;
+    jLoad = fetch('translation-ur-jal.txt').then(function (r) { return r.ok ? r.text() : ''; }).then(function (raw) {
+      var p = raw && Core.parseTanzil(raw); if (p && p.count > 6000) { transJ = p; if (transOpen) renderTranslation(); }
+    }).catch(function () { jLoad = null; });
+  }
+  /* exact start time of every ayah for this reciter: list of [ayah index (-1 = bismillah), milliseconds] */
+  function loadTimes(n) {
+    var id = READ[reciter()[0]], tok = player.token, key = 'tm-' + id + '-' + n; if (!id) return;
+    function use(t) { if (tok === player.token && t && t.length) { hl.t = t; startAyah(); paintHl(false); } }
+    kvGet(key).catch(function () { return null; }).then(function (t) {
+      if (t) { use(t); return; }
+      return fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah=' + n + '&read=' + id).then(function (r) { return r.json(); }).then(function (j) {
+        var o = (Array.isArray(j) ? j : []).map(function (x) { return [x.ayah - 1, x.start_time]; });
+        if (o.filter(function (x) { return x[0] >= 0; }).length !== SURAHS[n - 1][2]) return;
+        use(o); kvSet(key, o).catch(function () { /* storage off */ });
+      });
+    }).catch(function () { /* no times: the place is estimated from the length of the text */ });
+  }
+  function ayahAt(ms) { /* -> [ayah index, how far into it 0..1] */
+    var d = audio.duration, j;
+    if (hl.t) {
+      for (j = hl.t.length - 1; j > 0 && hl.t[j][1] > ms; j--) { /* step back */ }
+      var e = hl.t[j + 1] ? hl.t[j + 1][1] : d * 1000;
+      return [ms < hl.t[0][1] ? -1 : hl.t[j][0], Math.max(0, Math.min(1, (ms - hl.t[j][1]) / (e - hl.t[j][1] || 1)))];
+    }
+    if (!hl.w || !hl.w.tot) return [-1, 0];
+    var pos = ms / 1000 / d * hl.w.tot - hl.w.bis, acc = 0; if (pos < 0) return [-1, 0];
+    for (j = 0; j < hl.w.w.length - 1 && pos >= acc + hl.w.w[j]; j++) acc += hl.w.w[j];
+    return [j, Math.max(0, Math.min(1, (pos - acc) / hl.w.w[j]))];
+  }
+  function msOf(i) {
+    if (hl.t) { for (var j = 0; j < hl.t.length; j++) if (hl.t[j][0] === i) return hl.t[j][1]; return 0; }
+    if (!hl.w || !hl.w.tot) return 0;
+    var acc = hl.w.bis; for (var q = 0; q < i; q++) acc += hl.w.w[q];
+    return acc / hl.w.tot * audio.duration * 1000;
+  }
+  function curAyah() { if (player.v) return player.v[player.vk].i; return isFinite(audio.duration) ? ayahAt(audio.currentTime * 1000 + 120)[0] : 0; }
+  function startAyah() { if (player.go && hl.t && isFinite(audio.duration)) { audio.currentTime = msOf(player.go) / 1000; player.go = null; } }
+  function goAyah(i) {
+    hold = 0;
+    if (player.v) { playAyah(clipOf(i)); return; }
+    if (!isFinite(audio.duration)) return;
+    audio.currentTime = msOf(i) / 1000 + 0.01; if (audio.paused) audio.play().catch(function () { /* needs a tap */ });
+    paintHl(true);
+  }
+  var hl = { n: 0, i: -2, w: null, t: null };
   function stripAr(t) { return String(t).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\s+/g, ''); }
   function ayText(map, s, a) {
     var t = (map[s] && map[s][a - 1]) || '';
@@ -1076,48 +1210,60 @@
     $$('#pModes button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!transOpen && b.dataset.md === curMd)); });
     if (!transOpen) { box.hidden = true; return; }
     box.hidden = false;
+    var tr = player.am === 'ur' && transJ ? transJ : trans; if (player.am === 'ur') needJ();
     if (!trans && !arab) {
       box.innerHTML = '<div class="timport"><span>متن ابھی ایپ میں شامل نہیں۔ tanzil.net/trans سے اردو (Maududi) کی فائل "Text (with Aya Numbers)" فارمیٹ میں ڈاؤنلوڈ کر کے یہاں چنیں۔ فائل صرف آپ کے فون میں رہے گی۔</span>' +
         '<label class="btn" for="tFile">ترجمہ کی فائل چنیں</label><input type="file" id="tFile" accept=".txt,text/plain" hidden></div>';
       return;
     }
-    var lines = (trans && trans.map[player.n]) || [], ay = ayList(player.n), n = Math.max(lines.length, ay.length), html = '', fs = +(store('qfs') || 28), md = store('qmode') || 'both';
+    var lines = (tr && tr.map[player.n]) || [], ay = ayList(player.n), n = Math.max(lines.length, ay.length), html = '', fs = full ? +(store('qfsb') || 38) : +(store('qfs') || 28), md = store('qmode') || 'both';
     if (arab && md !== 'ur' && player.n !== 1 && player.n !== 9) html += '<div class="qbis" style="font-size:' + fs + 'px">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>';
     for (var i = 0; i < n; i++) {
       if (!lines[i] && !ay[i]) continue;
       html += '<div class="qa" data-i="' + i + '">' + (ay[i] && md !== 'ur' ? '<div class="qar" style="font-size:' + fs + 'px">' + escapeHtml(ay[i]) + ' <span class="qn">﴿' + ur(i + 1) + '﴾</span></div>' : '<span class="qn">' + ur(i + 1) + '</span>') +
-        (lines[i] && md !== 'ar' ? '<p' + (md === 'ur' ? ' class="uo" style="font-size:' + Math.round(fs * .7) + 'px"' : '') + '>' + escapeHtml(lines[i]) + '</p>' : '') + '</div>';
+        (lines[i] && md !== 'ar' ? '<p' + (md === 'ur' ? ' class="uo" style="font-size:' + Math.round(fs * .7) + 'px"' : ' style="font-size:' + Math.max(16, Math.round(fs * .58)) + 'px"') + '>' + escapeHtml(lines[i]) + '</p>' : '') + '</div>';
     }
     if (!html) html = '<div class="empty">اس سورت کا متن فائل میں نہیں ملا۔</div>';
-    var who = trans ? (trans.maududi ? 'مولانا ابوالاعلیٰ مودودی رحمہ اللہ' : 'درآمد شدہ فائل') : '';
-    box.innerHTML = '<div class="qtools"><button data-fs="-2" aria-label="چھوٹا">A−</button><button data-fs="2" aria-label="بڑا">A+</button><button id="qsync" aria-pressed="' + (store('qsync') !== false) + '">آیت نمایاں</button></div>' + html +
+    var who = tr && tr === transJ ? 'مولانا فتح محمد جالندھری رحمہ اللہ (یہی پڑھا جا رہا ہے)' : trans ? (trans.maududi ? 'مولانا ابوالاعلیٰ مودودی رحمہ اللہ' : 'درآمد شدہ فائل') : '';
+    box.innerHTML = '<div class="qtools"><button data-fs="-2" aria-label="چھوٹا">A−</button><button data-fs="2" aria-label="بڑا">A+</button><button id="qsync" aria-pressed="' + (store('qsync') !== false) + '">آیت نمایاں</button>' + (full ? '<button id="pSmall">ترتیبات</button>' : '') + '</div>' + html +
       '<div class="tcredit">' + (who ? 'ترجمہ: ' + who + ' · ' : '') + 'متن و ترجمہ ماخذ: <a href="https://tanzil.net" style="color:var(--accent)">tanzil.net</a>' + (trans && !trans.bundled ? '<button id="tRemove">ہٹائیں</button>' : '') + '</div>';
-    hl = { n: player.n, i: -1, w: weights() };
+    hl = { n: player.n, i: -2, w: weights(), t: hl.t };
     paintHl(true);
   }
   function paintHl(force) {
-    if (!transOpen || !arab || store('qsync') === false || !hl.w || hl.n !== player.n || player.am === 'ur') return; /* Urdu-translation audio does not follow the Arabic word timing */
-    var d = audio.duration, c = audio.currentTime;
-    if (!isFinite(d) || d <= 0) return;
-    var pos = c / d * hl.w.tot - hl.w.bis, i = -1, acc = 0;
-    if (pos >= 0) { for (i = 0; i < hl.w.w.length; i++) { acc += hl.w.w[i]; if (pos < acc) break; } if (i >= hl.w.w.length) i = hl.w.w.length - 1; }
-    if (i === hl.i && !force) return;
-    hl.i = i;
-    var box = $('#pTrans'), cur = box.querySelector('.qa.on'); if (cur) cur.classList.remove('on');
-    if (i < 0) return;
-    var el = box.querySelector('.qa[data-i="' + i + '"]'); if (!el) return;
-    el.classList.add('on');
-    if (!audio.paused || force) box.scrollTo({ top: Math.max(0, el.offsetTop - box.offsetTop - 50), behavior: 'smooth' });
+    if (!transOpen || $('#player').hidden || hl.n !== player.n) return;
+    var box = $('#pTrans'), i, f, part = '';
+    if (store('qsync') === false || (player.am === 'ur' && !player.v)) i = -2;
+    else if (player.v) { var it = player.v[player.vk]; i = it.i; part = i < 0 ? '' : it.l; f = audio.duration > 0 ? audio.currentTime / audio.duration : 0; }
+    else { if (!isFinite(audio.duration) || audio.duration <= 0) return; var a = ayahAt(audio.currentTime * 1000 + 120); i = a[0]; f = a[1]; }
+    var same = i === hl.i && part === hl.p; hl.f = f || 0;
+    if (!same || force) {
+      $$('#pTrans .on').forEach(function (e) { e.classList.remove('on', 'ar', 'ur'); });
+      hl.i = i; hl.p = part; hl.el = i === -1 ? box.querySelector('.qbis') : i >= 0 ? box.querySelector('.qa[data-i="' + i + '"]') : null;
+      if (hl.el) { hl.el.classList.add('on'); if (part) hl.el.classList.add(part); }
+    }
+    follow(!same || force);
   }
+  /* keep the ayah that is being read in view; an ayah longer than the screen moves up with the voice */
+  function follow(fresh) {
+    var box = $('#pTrans'), el = hl.el; if (!el || Date.now() < hold) return;
+    var tools = box.querySelector('.qtools'), top = tools ? tools.offsetHeight : 0, H = box.clientHeight - top, sub = hl.p === 'ur' ? el.querySelector('p') : hl.p === 'ar' ? el.querySelector('.qar') : null;
+    function y(e) { return e.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; }
+    var h = el.offsetHeight, to;
+    if (h <= H - 16) { if (!fresh) return; to = y(el) - top - (H - h) / 2; }
+    else { var e = sub || el, eh = e.offsetHeight; if (!fresh && eh <= H - 16) return; to = y(e) - top - 12 + (eh > H - 16 ? Math.max(0, hl.f * eh - H * .35) : 0); to = Math.min(to, Math.max(y(e) - top - 12, y(e) + eh - box.clientHeight + 16)); }
+    to = Math.max(0, to); if (Math.abs(to - box.scrollTop) > 24) box.scrollTo({ top: to, behavior: Math.abs(to - box.scrollTop) > box.clientHeight * 1.5 ? 'auto' : 'smooth' });
+  }
+  ['touchmove', 'wheel'].forEach(function (t) { $('#pTrans').addEventListener(t, function () { hold = Date.now() + 6000; }, { passive: true }); }); /* reader is looking elsewhere: wait */
   function paintAm() {
     var m = audioMode();
     $$('#pAm button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.am === m)); });
   }
   $('#pAm').addEventListener('click', function (e) {
     var b = e.target.closest('[data-am]'); if (!b || b.dataset.am === audioMode()) return;
-    var was = player.n && !audio.paused, keep = player.n;
+    var was = player.n && !audio.paused, keep = player.n, at = keep ? { i: Math.max(0, curAyah()) } : null;
     store('amode', b.dataset.am); paintAm();
-    if (keep) { playSurah(keep); if (!was) audio.pause(); }
+    if (keep) { playSurah(keep, at); if (!was) audio.pause(); }
     toast(b.dataset.am === 'ur' ? 'عربی تلاوت کے ساتھ اردو ترجمہ' : 'صرف عربی تلاوت');
   });
   paintAm();
@@ -1130,10 +1276,10 @@
   }
   if ($('#qList')) $('#qList').addEventListener('click', function (e) {
     var b = e.target.closest('[data-q]'); if (!b || b.dataset.q === reciter()[0]) return;
+    var was = player.n && !audio.paused, at = player.n ? { i: Math.max(0, curAyah()) } : null;
     store('qari', b.dataset.q); paintQari();
-    var was = player.n && !audio.paused;
-    if (player.n && audioMode() === 'ar') { var keep = player.n; playSurah(keep); if (!was) audio.pause(); }
-    toast(audioMode() === 'ur' ? 'قاری بدل گیا۔ یہ "صرف عربی" آڈیو میں سنائی دیں گے' : 'قاری: ' + reciter()[1]);
+    if (player.n) { playSurah(player.n, at); if (!was) audio.pause(); }
+    toast('قاری: ' + reciter()[1]);
   });
   paintQari();
   $('#pModes').addEventListener('click', function (e) {
@@ -1144,7 +1290,8 @@
   });
   $('#pTrans').addEventListener('click', function (e) {
     var f = e.target.closest && e.target.closest('[data-fs]');
-    if (f) { store('qfs', Math.min(44, Math.max(20, +(store('qfs') || 28) + +f.dataset.fs))); renderTranslation(); return; }
+    if (f) { var fk = full ? 'qfsb' : 'qfs'; store(fk, Math.min(full ? 72 : 44, Math.max(20, +(store(fk) || (full ? 38 : 28)) + +f.dataset.fs * (full ? 2 : 1)))); renderTranslation(); return; }
+    var q = e.target.closest && e.target.closest('.qa'); if (q && !String(window.getSelection && window.getSelection())) { goAyah(+q.dataset.i); return; }
     if (e.target.closest && e.target.closest('#qsync')) { store('qsync', store('qsync') === false); renderTranslation(); }
   });
   audio.addEventListener('timeupdate', function () { paintHl(false); });
@@ -1158,7 +1305,7 @@
   }
 
   $('#pTransBtn').addEventListener('click', function () {
-    transOpen = !transOpen;
+    transOpen = !transOpen; store('ptext', transOpen); awake();
     this.setAttribute('aria-pressed', String(transOpen));
     renderTranslation();
     if (transOpen) $('#pTrans').scrollIntoView && $('#pTrans').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1195,7 +1342,7 @@
   }).catch(function () { return false; }).then(function (ok) {
     if (ok || !window.fetch) return;
     return fetch(TRANS_FILE, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (raw) {
-      if (raw && loadTranslation(raw)) { trans.bundled = true; kvSet(TRANS_KEY, raw).catch(function () { /* ignore */ }); }
+      if (raw && loadTranslation(raw)) { trans.bundled = true; if (transOpen) renderTranslation(); kvSet(TRANS_KEY, raw).catch(function () { /* ignore */ }); }
     }).catch(function () { /* no bundled file */ });
   });
 

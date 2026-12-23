@@ -33,7 +33,7 @@ jobs:
           cp -r img www/img
           cp -r fonts www/fonts
           if [ -d naat ]; then cp -r naat www/naat; fi
-          if [ -f translation-ur.txt ]; then cp translation-ur.txt www/; fi
+          if [ -f translation-ur.txt ]; then cp translation-ur.txt translation-ur-jal.txt www/; fi
 
       - name: Install dependencies
         run: npm install
