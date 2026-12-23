@@ -1,0 +1,29 @@
+name: Naat names (test only)
+on:
+  push:
+    branches: [test-naat-list]
+permissions:
+  contents: read
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        f: [naat5.mp3, naat6.mp3, naat7.mp3, jehal.ogg, azan.ogg]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q faster-whisper
+      - run: |
+          cat > t.py <<'P'
+          import sys
+          from faster_whisper import WhisperModel
+          m=WhisperModel('large-v3-turbo',device='cpu',compute_type='int8')
+          s,i=m.transcribe('naat/'+sys.argv[1],language='ur',beam_size=5,condition_on_previous_text=False,clip_timestamps='0,200')
+          open('out.txt','w',encoding='utf8').write('## '+sys.argv[1]+'\n'+'\n'.join('%d %s'%(x.start,x.text) for x in s)+'\n')
+          P
+          python t.py ${{ matrix.f }}; cat out.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: names-${{ matrix.f }}
+          path: out.txt

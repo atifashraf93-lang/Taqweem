@@ -56,9 +56,6 @@ window.NAATS = window.NAAT_SRC([
   { id: 'faslon', t: 'فاصلوں کو تکلف ہے ہم سے اگر', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/faslon.ogg', v: [] },
   { id: 'zahe', t: 'زہے مقدر حضور حق سے', poet: 'قاری وحید ظفر قاسمی', kind: 'نعت', audio: 'naat/zahe.ogg', v: [] },
   /* came from the Drive folder; Drive itself does not play inside an app, so the files sit with the others */
-  { id: 'drv-naat2', t: 'نعت ۲', poet: '', kind: 'نعت', audio: 'naat/naat2.mp3', v: [] },
-  { id: 'drv-naat3', t: 'نعت ۳', poet: '', kind: 'نعت', audio: 'naat/naat3.mp3', v: [] },
-  { id: 'drv-naat4', t: 'نعت ۴', poet: '', kind: 'نعت', audio: 'naat/naat4.mp3', v: [] },
   { id: 'drv-naat5', t: 'نعت ۵', poet: '', kind: 'نعت', audio: 'naat/naat5.mp3', v: [] },
   { id: 'drv-naat6', t: 'نعت ۶', poet: '', kind: 'نعت', audio: 'naat/naat6.mp3', v: [] },
   { id: 'drv-naat7', t: 'نعت ۷', poet: '', kind: 'نعت', audio: 'naat/naat7.mp3', v: [] },
