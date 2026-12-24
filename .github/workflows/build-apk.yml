@@ -90,7 +90,7 @@ jobs:
           done
 
       - name: Stamp build number
-        run: echo "window.SMAA_BUILD = ${{ github.run_number }};" > www/build.js
+        run: echo "window.SMAA_BUILD = ${{ github.run_number }}; window.SMAA_DATE = '$(TZ=Asia/Karachi date +%F)';" > www/build.js
 
       - name: Sync web files
         run: npx cap sync android

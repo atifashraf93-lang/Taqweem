@@ -184,12 +184,22 @@
       var p = v.split('.'); if (window[p[0]] && window[p[0]][p[1]]) window[p[0]][p[1]]();
     }
   }
+  /* date of the last update, and when this version came to this phone */
+  var UM = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'], NB = window.SMAA_BUILD || 0;
+  var NW = [['2026-12-24', ['آخری اپ ڈیٹ کی تاریخ اور نئی چیزوں کی فہرست']], ['2026-12-23', ['نعت کی فہرست ترتیب سے، کوئی نعت دو بار نہیں، نعت خواں چننے کا اختیار', 'تلاوت میں عربی، ترجمہ اور آواز ایک ساتھ، بڑی اسکرین']]];
+  function dday(t) { var d = new Date(t); return ur(d.getDate()) + ' ' + UM[d.getMonth()] + ' ' + ur(d.getFullYear()); }
+  var vr = store('ver'); if (!vr || vr.n !== NB) { vr = { n: NB, t: Date.now() }; store('ver', vr); }
+  function updHtml() {
+    var d = new Date(vr.t), H = d.getHours(), m = d.getMinutes(), r = function (a, b) { return '<p class="ab-u"><span>' + a + '</span><b>' + b + '</b></p>'; };
+    return '<div class="ab-g">آخری اپ ڈیٹ</div><div class="ab-ub">' + r('تاریخ', dday((window.SMAA_DATE || NW[0][0]) + 'T12:00:00')) + (NB ? r('ورژن', ur(NB)) : '') + r('اس فون پر', dday(vr.t) + '، ' + (H < 4 ? 'رات ' : H < 12 ? 'صبح ' : H < 16 ? 'دوپہر ' : H < 19 ? 'شام ' : 'رات ') + ur((H % 12 || 12) + ':' + (m < 10 ? '0' : '') + m)) + '</div>' +
+      '<details class="ab-c"><summary>نیا کیا ہے</summary>' + NW.map(function (n) { return '<p class="ab-n"><b>' + dday(n[0] + 'T12:00:00') + '</b><br>' + n[1].join('<br>') + '</p>'; }).join('') + '</details>';
+  }
   function openAbout() {
     if (!ab) {
       ab = document.createElement('div'); ab.id = 'xabout'; ab.className = 'xov'; ab.setAttribute('role', 'dialog'); ab.setAttribute('aria-label', 'ایپ کا تعارف');
       ab.innerHTML = '<button class="back" data-abx aria-label="واپس"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>واپس</button>' +
         '<div class="hl"><div class="ab-hero"><b>تقویم</b><span>نماز، قرآن، دعا اور ہجری تاریخ، ایک ہی مفت ایپ میں</span><span>کوئی اشتہار نہیں · کوئی اکاؤنٹ نہیں</span></div>' +
-        '<button class="btn ghost" data-abi style="margin-top:10px">مختصر تعارف دیکھیں</button>' +
+        '<button class="btn ghost" data-abi style="margin-top:10px">مختصر تعارف دیکھیں</button>' + updHtml() +
         AB.map(function (g) {
           return '<div class="ab-g">' + g[0] + '</div>' + g[1].map(function (x) { return '<button class="ab-i" data-abgo="' + x[3] + '">' + ic(x[0]) + '<div><b>' + x[1] + '</b><small>' + x[2] + '</small></div><em aria-hidden="true">‹</em></button>'; }).join('');
         }).join('') + '<p class="hint">اوقات حساب سے نکلتے ہیں، احتیاطاً مقامی جنتری سے ملا لیں۔ مسائل میں کسی عالم سے رہنمائی لیں۔</p><details class="ab-c"><summary>تصاویر کے حوالے</summary>' + CR.map(function (c) { return '<p>' + c + '</p>'; }).join('') + '<p>Photos were cropped and resized.</p></details><div class="credit">Developed by SMAA</div></div>';
