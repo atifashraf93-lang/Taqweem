@@ -131,7 +131,7 @@ jobs:
   old:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { api: [34, 35], part: [d] } }
+    strategy: { fail-fast: false, matrix: { api: [33, 34], part: [d] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
