@@ -131,24 +131,24 @@ body { background: #041210; }
   border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 15px;
 }
 .cgrp { position: sticky; top: -18px; z-index: 1; margin-top: 10px; padding: 2px 4px; font-size: 13px; color: var(--accent); background: #0D302B; border-radius: 8px; }
-.city .cen { color: var(--muted); font-size: 12.5px; font-family: 'TqEmoji', system-ui, sans-serif; margin-inline-start: 6px; }
+.city .cen { color: var(--muted); font-size: 12.5px; font-family: system-ui, sans-serif; margin-inline-start: 6px; }
 
 /* method note on the prayer tab */
 .mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin: 4px 0 8px; padding: 10px 14px; text-align: start; border-radius: 18px; border: 1px solid rgba(233, 196, 106, .35); background: linear-gradient(135deg, rgba(233, 196, 106, .12), var(--surface)); color: var(--text); }
 .mrow small { display: block; color: var(--muted); font-size: 12px; line-height: 1.8; }
 .mrow b { display: block; font-size: 16px; line-height: 1.9; color: var(--accent); }
-.mrow i { display: block; font-style: normal; font-size: 12px; color: var(--muted); font-family: 'TqEmoji', system-ui, sans-serif; direction: ltr; text-align: right; }
+.mrow i { display: block; font-style: normal; font-size: 12px; color: var(--muted); font-family: system-ui, sans-serif; direction: ltr; text-align: right; }
 .mrow em { flex: none; font-style: normal; font-size: 13px; padding: 2px 12px; border-radius: 999px; background: rgba(233, 196, 106, .18); color: var(--accent); }
 .mtz { display: block; color: var(--accent); }
 
 /* overlays for the new features */
 .xh1 { margin: 2px 0 0; font-size: 24px; line-height: 2; }
-.xh1 small { display: block; font-size: 13px; color: var(--muted); -webkit-text-fill-color: var(--muted); font-family: 'TqEmoji', system-ui, sans-serif; line-height: 1.4; }
+.xh1 small { display: block; font-size: 13px; color: var(--muted); -webkit-text-fill-color: var(--muted); font-family: system-ui, sans-serif; line-height: 1.4; }
 .xh2 { margin: 18px 0 0; font-size: 17px; line-height: 2; color: var(--accent); }
 .xp { margin: 4px 0 10px; color: var(--muted); font-size: 14px; line-height: 2; }
 .mopt { display: block; width: 100%; margin-top: 8px; padding: 8px 14px; text-align: start; border-radius: 16px; color: var(--text); }
 .mopt b { display: block; font-size: 16px; line-height: 2; }
-.mopt i { display: block; font-style: normal; font-size: 12px; color: var(--muted); font-family: 'TqEmoji', system-ui, sans-serif; direction: ltr; text-align: right; }
+.mopt i { display: block; font-style: normal; font-size: 12px; color: var(--muted); font-family: system-ui, sans-serif; direction: ltr; text-align: right; }
 .mopt.on { border-color: var(--accent); background: linear-gradient(135deg, rgba(233, 196, 106, .22), var(--surface)); }
 .mopt.on b::after { content: ' ✓'; color: var(--accent); }
 .seg.wrap { flex-wrap: wrap; }
@@ -159,7 +159,7 @@ body { background: #041210; }
 
 /* monthly timetable */
 .ttwrap { overflow: auto; max-height: 58vh; position: relative; border-radius: 16px; border: 1px solid var(--line); margin-top: 8px; }
-.ttab { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; text-align: center; font-family: 'TqEmoji', system-ui, sans-serif; }
+.ttab { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.6; text-align: center; font-family: system-ui, sans-serif; }
 .ttab th { position: sticky; top: 0; z-index: 1; background: #12403A; color: var(--accent); font-family: var(--urdu); font-weight: 600; padding: 6px 4px; }
 .ttab td { padding: 5px 4px; border-top: 1px solid var(--line-soft); white-space: nowrap; }
 .ttab td:first-child { font-family: var(--urdu); }
@@ -179,9 +179,9 @@ body { background: #041210; }
 .aname { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 6px 8px; border-radius: 18px; color: var(--text); text-align: center; }
 .aname em { position: absolute; top: 6px; inset-inline-start: 10px; font-style: normal; font-size: 11px; color: var(--muted); }
 .aname b { font-family: var(--arabic); font-size: 25px; line-height: 1.8; color: var(--accent); }
-.aname i { font-style: normal; font-size: 12px; font-family: 'TqEmoji', system-ui, sans-serif; color: #DCEAE5; }
+.aname i { font-style: normal; font-size: 12px; font-family: system-ui, sans-serif; color: #DCEAE5; }
 .aname span { font-size: 13px; line-height: 1.9; }
-.aname small { font-size: 11px; color: var(--muted); font-family: 'TqEmoji', system-ui, sans-serif; line-height: 1.5; }
+.aname small { font-size: 11px; color: var(--muted); font-family: system-ui, sans-serif; line-height: 1.5; }
 .aname.learned { border-color: rgba(127, 209, 185, .6); }
 .aname.learned::after { content: '✓'; position: absolute; top: 6px; inset-inline-end: 10px; color: var(--ok); font-size: 13px; }
 .andwrap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(3, 12, 11, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -189,9 +189,9 @@ body { background: #041210; }
 .andet { width: 100%; max-width: 420px; padding: 20px 18px; border-radius: 28px; text-align: center; background: linear-gradient(170deg, #15524A, #0B2C28); border: 1px solid rgba(233, 196, 106, .4); box-shadow: 0 30px 60px -20px #000; }
 .andet em { font-style: normal; font-size: 12px; color: var(--muted); }
 .andet b { display: block; font-family: var(--arabic); font-size: 54px; line-height: 1.7; color: var(--accent); text-shadow: 0 2px 22px rgba(233, 196, 106, .4); }
-.andet i { display: block; font-style: normal; font-size: 16px; font-family: 'TqEmoji', system-ui, sans-serif; }
+.andet i { display: block; font-style: normal; font-size: 16px; font-family: system-ui, sans-serif; }
 .andet span { display: block; font-size: 20px; line-height: 2.2; }
-.andet small { display: block; color: var(--muted); font-size: 13px; font-family: 'TqEmoji', system-ui, sans-serif; margin-bottom: 10px; }
+.andet small { display: block; color: var(--muted); font-size: 13px; font-family: system-ui, sans-serif; margin-bottom: 10px; }
 .andbtn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .andbtn .btn:first-child { grid-column: 1 / -1; }
 
@@ -374,7 +374,7 @@ html[data-zoom="2"] .mtiles { grid-template-columns: repeat(2, 1fr); }
 .in-ph { width: 100%; max-width: 380px; height: 190px; flex: none; object-fit: cover; border-radius: 26px; border: 1px solid var(--line); box-shadow: var(--soft); animation: inPop .5s ease both; }
 .ab-c { margin-top: 16px; padding: 4px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; }
 .ab-c summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); font-size: 15px; }
-.ab-c p { margin: 0 0 8px; line-height: 1.7; direction: ltr; text-align: left; font-family: 'TqEmoji', system-ui, sans-serif; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.ab-c p { margin: 0 0 8px; line-height: 1.7; direction: ltr; text-align: left; font-family: system-ui, sans-serif; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 
 .ab-ub { padding: 6px 14px; border: 1px solid var(--line); border-radius: 18px; }
 .ab-u { display: flex; justify-content: space-between; margin: 0; padding: 6px 0; line-height: 2; }

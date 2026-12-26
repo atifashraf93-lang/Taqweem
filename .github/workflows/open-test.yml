@@ -70,6 +70,8 @@ jobs:
           # no emoji font from Google Play services: Android closes the app together with Play services while it borrows that font
           sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #; s#</application>#    <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge"><meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" /></provider>\n    </application>#' android/app/src/main/AndroidManifest.xml
           grep -c "EmojiCompatInitializer" android/app/src/main/AndroidManifest.xml
+          sed -i '0,/<application/s#<application#<application android:name=".App"#' android/app/src/main/AndroidManifest.xml
+          grep -c 'android:name=".App"' android/app/src/main/AndroidManifest.xml
 
       - name: Adhan notification sound
         run: |
@@ -109,7 +111,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { api: [29, 33, 34], part: [a, b, c, d] } }
+    strategy: { fail-fast: false, matrix: { api: [29, 33, 34, 35], part: [a, b, c, d] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -129,7 +131,7 @@ jobs:
   old:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { api: [33, 34], part: [b, d] } }
+    strategy: { fail-fast: false, matrix: { api: [34, 35], part: [d] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

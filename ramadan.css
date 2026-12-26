@@ -11,7 +11,7 @@
 .rashra { margin-right: auto; background: rgba(233,196,106,.16); color: var(--accent); border: 1px solid rgba(233,196,106,.35); border-radius: 99px; padding: 2px 12px; font-size: 13px; line-height: 2; white-space: nowrap; }
 .rcount { margin-top: 8px; text-align: center; }
 .rcount small { display: block; color: var(--muted); font-size: 13px; line-height: 1.8; }
-.rcount b { display: block; font-size: 34px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; color: #fff8e1; font-family: 'TqEmoji', system-ui, sans-serif; direction: ltr; }
+.rcount b { display: block; font-size: 34px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; color: #fff8e1; font-family: system-ui, sans-serif; direction: ltr; }
 .rbar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 8px; direction: ltr; }
 .rbar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 .rtimes { display: flex; gap: 8px; }
