@@ -171,7 +171,13 @@ public class MainActivity extends BridgeActivity {
 
     @Override public void onStart() { super.onStart(); shownNow = true; if (getBridge() == null) later(tries > 20 ? 6000 : 2500); }
     @Override public void onStop() { shownNow = false; if (getBridge() == null) hand.removeCallbacks(again); super.onStop(); }
-    @Override public void onDestroy() { hand.removeCallbacks(again); super.onDestroy(); }
+    @Override public void onDestroy() {
+        hand.removeCallbacks(again);
+        final WebView v = getBridge() == null ? null : getBridge().getWebView();
+        super.onDestroy();
+        /* a page left behind without its process can end the whole app on an older WebView */
+        try { if (v != null) { if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v); v.destroy(); } } catch (Throwable t) { /* already gone */ }
+    }
 
     /* the wrapper's own versions of these expect a page and would stop the app without one */
     @Override public void onSaveInstanceState(Bundle out) { if (getBridge() != null) super.onSaveInstanceState(out); }

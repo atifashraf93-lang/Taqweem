@@ -73,6 +73,9 @@ jobs:
         run: |
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           grep -c "ACCESS_FINE_LOCATION" android/app/src/main/AndroidManifest.xml
+          # no emoji font from Google Play services: Android closes the app together with Play services while it borrows that font
+          sed -i 's#<manifest #<manifest xmlns:tools="http://schemas.android.com/tools" #; s#</application>#    <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge"><meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" /></provider>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -c "EmojiCompatInitializer" android/app/src/main/AndroidManifest.xml
 
       - name: Adhan notification sound
         run: |
