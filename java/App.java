@@ -19,7 +19,16 @@ public class App extends Application {
     private static final String FONTS = "com.google.android.gms.fonts";
     private volatile ContentResolver none;
 
+    private void tell(String w) {
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return;
+        StringBuilder b = new StringBuilder(w + " " + Thread.currentThread().getName());
+        for (StackTraceElement e : new Throwable().getStackTrace()) b.append(" < ").append(e.getClassName()).append('.').append(e.getMethodName()).append('(').append(e.getFileName()).append(':').append(e.getLineNumber()).append(')');
+        android.util.Log.i("TQFONT", b.toString());
+    }
+    @Override public android.content.pm.PackageManager getPackageManager() { tell("PM"); return super.getPackageManager(); }
+
     @Override public ContentResolver getContentResolver() {
+        tell("CR");
         if (Build.VERSION.SDK_INT >= 29) {
             try {
                 for (StackTraceElement e : new Throwable().getStackTrace()) {

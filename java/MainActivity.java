@@ -109,7 +109,7 @@ public class MainActivity extends BridgeActivity {
                 if (now - goneAt > 60000) gone = 0;
                 goneAt = now;
                 if (++gone > 4) return false;
-                later(300);
+                fresh();
                 return true;
             }
         });
@@ -120,6 +120,14 @@ public class MainActivity extends BridgeActivity {
     private static long goneAt = 0;
     private final Handler hand = new Handler(Looper.getMainLooper());
     private final Runnable again = new Runnable() { @Override public void run() { if (!isFinishing() && !isDestroyed()) recreate(); } };
+
+    /** Starts again in a new process: after the page's process is gone the rest of an older WebView can crash. In the background it only ends, the next opening is then normal. */
+    private void fresh() {
+        hand.post(new Runnable() { @Override public void run() {
+            try { if (shownNow) startActivity(new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); } catch (Throwable t) { /* opens at the next touch */ }
+            android.os.Process.killProcess(android.os.Process.myPid());
+        } });
+    }
 
     private void later(long ms) { hand.removeCallbacks(again); hand.postDelayed(again, ms); }
 
@@ -173,10 +181,7 @@ public class MainActivity extends BridgeActivity {
     @Override public void onStop() { shownNow = false; if (getBridge() == null) hand.removeCallbacks(again); super.onStop(); }
     @Override public void onDestroy() {
         hand.removeCallbacks(again);
-        final WebView v = getBridge() == null ? null : getBridge().getWebView();
         super.onDestroy();
-        /* a page left behind without its process can end the whole app on an older WebView */
-        try { if (v != null) { if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v); v.destroy(); } } catch (Throwable t) { /* already gone */ }
     }
 
     /* the wrapper's own versions of these expect a page and would stop the app without one */
