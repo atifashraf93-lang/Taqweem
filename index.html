@@ -464,23 +464,39 @@ html[data-zoom="2"] #app { zoom: 1.22; }
   function W() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView; }
   /* tells the Android side that something is on screen, so it can take its own logo away */
   window.TQ_SHOWN = function () { try { var u = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Upd; if (u && u.shown) u.shown().catch(function () { /* older app */ }); } catch (e) { /* browser */ } };
-  function show() {
-    if (window.TQ_READY || document.getElementById('tqfix')) return;
-    var d = document.createElement('div'); d.id = 'tqfix'; d.dir = 'rtl';
-    d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#08201D;color:#F7F1E3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;text-align:center;font-size:17px;line-height:2.1';
-    d.innerHTML = '<b style="font-size:24px;color:#E9C46A">تقویم پوری نہیں کھل سکی</b><span>نیچے کا بٹن دبائیں۔ آپ کا ریکارڈ اور ترتیبات محفوظ رہیں گی۔</span><button id="tqfixb" style="min-height:54px;border:0;border-radius:16px;background:#E9C46A;color:#1E1505;font-size:18px;font-weight:700">مرمت کر کے کھولیں</button><small dir="ltr" style="opacity:.7;font:12px/1.6 monospace;word-break:break-word"></small>';
-    d.querySelector('small').textContent = errs.join(' | ') || 'slow start';
-    document.body.appendChild(d);
-    window.TQ_SHOWN();
-    document.getElementById('tqfixb').onclick = function () {
-      try { localStorage.removeItem('smaa.upd.otaready'); if (window.SMAA_BUILD) localStorage.setItem('smaa.upd.otabad', String(window.SMAA_BUILD)); } catch (e) { /* storage off */ }
-      var w = W();
-      /* go back to the files that came inside the installed app */
-      if (w && w.setServerAssetPath) { try { w.setServerAssetPath({ path: 'public' }); w.persistServerBasePath(); } catch (e) { location.reload(); } setTimeout(function () { location.reload(); }, 1500); } else location.reload();
-    };
+  function sg(k) { try { return sessionStorage.getItem(k); } catch (e) { return '9'; } }
+  function ss(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* storage off */ } }
+  /* open again from the files that came inside the installed app; the saved data is not touched */
+  function own() {
+    try { localStorage.removeItem('smaa.upd.otaready'); if (window.SMAA_BUILD) localStorage.setItem('smaa.upd.otabad', String(window.SMAA_BUILD)); } catch (e) { /* storage off */ }
+    var w = W();
+    if (w && w.setServerAssetPath) { try { w.setServerAssetPath({ path: 'public' }); w.persistServerBasePath(); } catch (e) { location.reload(); } setTimeout(function () { location.reload(); }, 1500); } else location.reload();
   }
-  window.addEventListener('load', function () { setTimeout(show, 3000); });
-  setTimeout(show, 15000);
+  function box(html) {
+    var d = document.getElementById('tqfix'); if (!d) { d = document.createElement('div'); d.id = 'tqfix'; d.dir = 'rtl'; document.body.appendChild(d); }
+    d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#08201D;color:#F7F1E3;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:28px;text-align:center;font-size:17px;line-height:2.1';
+    d.innerHTML = html; window.TQ_SHOWN(); return d;
+  }
+  function show() {
+    var d = box('<b style="font-size:24px;color:#E9C46A">تقویم پوری نہیں کھل سکی</b><span>نیچے کا بٹن دبائیں۔ آپ کا ریکارڈ اور ترتیبات محفوظ رہیں گی۔</span><button id="tqfixb" style="min-height:54px;border:0;border-radius:16px;background:#E9C46A;color:#1E1505;font-size:18px;font-weight:700">مرمت کر کے کھولیں</button><small dir="ltr" style="opacity:.7;font:12px/1.6 monospace;word-break:break-word"></small>');
+    d.querySelector('small').textContent = (window.SMAA_BUILD ? 'v' + window.SMAA_BUILD + ' ' : '') + (errs.join(' | ') || 'slow start');
+    document.getElementById('tqfixb').onclick = own;
+  }
+  /* a failed start repairs itself: first a plain second try, then the app's own files. The error screen comes only when both did not help */
+  function failed() {
+    var n = +(sg('tqtry') || 0); ss('tqtry', String(n + 1));
+    if (n === 0) location.reload(); else if (n === 1) own(); else show();
+  }
+  /* a slow phone is not an error: wait, say so, and take the note away the moment the app is up */
+  var t0 = Date.now(), at = 0, done = false, iv = setInterval(function () {
+    if (window.TQ_READY) { clearInterval(iv); ss('tqtry', null); var d = document.getElementById('tqfix'); if (d) d.remove(); return; }
+    if (done) return;
+    var s = (Date.now() - t0) / 1000;
+    if (at && Date.now() - at > 3000) { done = true; failed(); }
+    else if (s > 60) { done = true; show(); }
+    else if (s > 12 && !document.getElementById('tqfix')) box('<b style="font-size:26px;color:#E9C46A">تقویم</b><span>ذرا رکیے، ایپ کھل رہی ہے…</span>');
+  }, 250);
+  window.addEventListener('load', function () { at = Date.now(); });
 })();
 </script>
 <div id="app">

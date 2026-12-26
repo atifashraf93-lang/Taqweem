@@ -2,21 +2,124 @@ name: Opening test
 on: { push: { branches: [test-open] } }
 permissions: { contents: read }
 jobs:
-  old:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Prepare web folder
+        run: |
+          mkdir -p www
+          cp index.html updater.js core.js data.js world.js names.js hadith.js hadith2.js naat.js duas.js books.js remote.js qdata.js app.js mosques-pk.js seerat-data.js seerat-detail.js seerat-detail-a1.js seerat-detail-a2.js seerat-detail-s1.js seerat-detail-s2.js seerat-detail-h1.js umrah-data.js umrah.js ramadan-data.js ramadan.js ramadan.css banners.js intro.js daily.js extras.js plus.js dars.js seerat.js extras.css look.css sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png azan.mp3 quran-ar.txt www/
+          cp -r audio www/audio
+          cp -r img www/img
+          cp -r fonts www/fonts
+          if [ -f translation-ur.txt ]; then cp translation-ur.txt translation-ur-jal.txt www/; fi
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Native update plugin and activity
+        run: |
+          D=android/app/src/main/java/pk/smaa/taqweem
+          mkdir -p $D
+          cp java/*.java $D/
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          cp -r android-res/* android/app/src/main/res/
+          sed -i 's#</application>#    <receiver android:name=".TaqweemWidget" android:exported="false" android:label="تقویم · اوقاتِ نماز"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/taqweem_widget" /></receiver>\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -c "TaqweemWidget" android/app/src/main/AndroidManifest.xml
+
+      - name: Fixed signing key and version number (so new APKs update the old app)
+        run: |
+          mkdir -p ~/.android
+          cp smaa.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode 1/versionCode 72/; s/versionName \"1.0\"/versionName \"2.72\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+          cat >> android/app/build.gradle <<'GRADLE'
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file(System.getenv('GITHUB_WORKSPACE') + '/smaa.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          GRADLE
+
+      - name: Permissions (location, notifications, vibration)
+        run: |
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -c "ACCESS_FINE_LOCATION" android/app/src/main/AndroidManifest.xml
+
+      - name: Adhan notification sound
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp azan_notify.mp3 android/app/src/main/res/raw/azan_notify.mp3
+
+      - name: App icons
+        run: |
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              cp www/icon-192.png $RES/mipmap-$d/$n.png
+            done
+          done
+
+      - name: Stamp build number
+        run: echo "window.SMAA_BUILD = 72; window.SMAA_DATE = '$(TZ=Asia/Karachi date +%F)';" > www/build.js
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+
+  new:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { api: [29, 34], part: [a, b] } }
+    strategy: { fail-fast: false, matrix: { api: [29, 33, 34], part: [a, b, c] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: new-apk }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          curl -sfL --retry 4 -o app.apk https://github.com/atifashraf93-lang/Taqweem/releases/download/apk-71/Taqweem.apk
+          mv app-debug.apk app.apk; ls -l app.apk
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { MODE: old, PART: "${{ matrix.part }}" }
+        env: { MODE: new, PART: "${{ matrix.part }}" }
         with: { api-level: "${{ matrix.api }}", target: google_apis, arch: x86_64, profile: pixel_5, script: node tests/open.mjs }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "old-${{ matrix.api }}-${{ matrix.part }}", path: shots }
+        with: { name: "new-${{ matrix.api }}-${{ matrix.part }}", path: shots }

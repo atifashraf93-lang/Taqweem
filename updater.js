@@ -10,9 +10,13 @@
   function s(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* storage off */ } }
   function P() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Upd; }
   function W() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView; }
-  var API = 1, busy = false, hidden = false, err = '', pct = -1, lis = false;
-  if (P() && P().api) P().api().then(function (r) { API = r.api || 1; }).catch(function () { /* old build */ });
-  setTimeout(function () { try { if (window.TQ_READY && P() && P().otaOk) P().otaOk(); } catch (e) { /* ignore */ } }, 4000);
+  var API = 1, SHELL = 3 /* the installed app itself should be at least this new */, known = false, busy = false, hidden = false, err = '', pct = -1, lis = false;
+  if (P() && P().api) P().api().then(function (r) { API = r.api || 1; known = true; }).catch(function () { /* old build */ });
+  /* the app is up: say so at once. Waiting even a few seconds made short visits look like failed starts, and the app went back to an old version */
+  var said = false, okT = 0;
+  function sayOk() { if (said || !window.TQ_READY) return; try { if (P() && P().otaOk) { P().otaOk(); said = true; } } catch (e) { /* ignore */ } }
+  window.addEventListener('load', sayOk);
+  var okI = setInterval(function () { sayOk(); if (said || ++okT > 200) clearInterval(okI); }, 100);
 
   function toast(t) {
     var d = document.createElement('div');
@@ -43,13 +47,17 @@
     }).catch(function () { return g('rel'); });
   }
 
+  /* the web files are current but the installed app around them is old: offer the APK, again after three days if put off */
+  function oldShell() { return known && API < SHELL && P() && P().apkInstall && Date.now() - (g('shlater') || 0) > 3 * 864e5; }
+
   /* ---------- card ---------- */
   function card() {
     var old = document.getElementById('smaaupd');
     var u = g('rel'), rd = g('otaready');
-    if (!u || u.n <= BUILD || hidden) { if (old) old.remove(); return; }
-    var otaOk = u.zip && (u.need || 1) <= API && P() && P().otaApply && W() && W().setServerBasePath;
-    var txt = err ? '⚠️ اپڈیٹ نہیں لگ سکی' : busy ? '⬇ ڈاؤن لوڈ ہو رہی ہے' + (pct >= 0 ? ' ' + pct + '%' : '…') : rd ? 'اپڈیٹ تیار ہے' : 'ایپ کا نیا ورژن دستیاب ہے';
+    var sh = !!u && u.n === BUILD && oldShell();
+    if (!u || (u.n <= BUILD && !sh) || hidden) { if (old) old.remove(); return; }
+    var otaOk = !sh && u.zip && (u.need || 1) <= API && P() && P().otaApply && W() && W().setServerBasePath;
+    var txt = err ? '⚠️ اپڈیٹ نہیں لگ سکی' : busy ? '⬇ ڈاؤن لوڈ ہو رہی ہے' + (pct >= 0 ? ' ' + pct + '%' : '…') : rd ? 'اپڈیٹ تیار ہے' : sh ? 'ایپ کو مضبوط کریں، بار بار بند ہونے کا حل' : 'ایپ کا نیا ورژن دستیاب ہے';
     var btn = busy ? '' : err ? 'دوبارہ' : rd ? 'ابھی لگائیں' : 'اپڈیٹ کریں';
     if (!old) {
       old = document.createElement('div'); old.id = 'smaaupd'; old.setAttribute('role', 'status'); old.dir = 'rtl';
@@ -61,7 +69,7 @@
       '<button id="smaaupx" aria-label="بعد میں" style="background:none;border:0;color:#A9BDB6;font-size:20px;padding:4px 6px">✕</button>';
     var b = document.getElementById('smaaupb');
     if (b) b.onclick = function () { if (g('otaready')) apply(); else start(u); };
-    document.getElementById('smaaupx').onclick = function () { hidden = true; card(); };
+    document.getElementById('smaaupx').onclick = function () { hidden = true; if (sh) s('shlater', Date.now()); card(); };
   }
 
   function listen(p) {
@@ -78,7 +86,7 @@
   function start(u) {
     var p = P(); if (!p || busy) return;
     listen(p); err = ''; hidden = false;
-    if (u.zip && p.otaApply && W() && W().setServerBasePath && (u.need || 1) <= API) {
+    if (u.n > BUILD && u.zip && p.otaApply && W() && W().setServerBasePath && (u.need || 1) <= API) {
       busy = true; pct = 0; card();
       p.otaApply({ url: u.zip, urls: zipUrls(u), build: u.n }).then(function (r) {
         busy = false; pct = -1; s('otaready', { path: r.path, n: u.n, set: !!r.set }); card();

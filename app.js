@@ -2467,7 +2467,7 @@
     setTimeout(function () { s.remove(); }, 700);
   }, 350);
 
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  if (!window.SMAA_BUILD && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache unavailable */ });
   }
 })();
