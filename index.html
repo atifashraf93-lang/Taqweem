@@ -464,6 +464,14 @@ html[data-zoom="2"] #app { zoom: 1.22; }
   function W() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView; }
   /* tells the Android side that something is on screen, so it can take its own logo away */
   window.TQ_SHOWN = function () { try { var u = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Upd; if (u && u.shown) u.shown().catch(function () { /* older app */ }); } catch (e) { /* browser */ } };
+  /* a saved value of the wrong kind stops the start: put it aside (not deleted), the rest stays */
+  (function () {
+    var N = function (x) { return typeof x === 'number' && isFinite(x); }, O = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); }, A = function (x) { return Array.isArray(x) && x.indexOf(null) < 0; };
+    var T = { favs: A, hfav: A, mbm: A, dfav: A, bfav: A, tas: O, zakat: O, trk: O, last: function (x) { return N(x) || (typeof x === "string" && +x > 0); }, loc: function (x) { return O(x) && isFinite(parseFloat(x.lat)); } };
+    Object.keys(T).forEach(function (k) {
+      try { var v = localStorage.getItem('taqweem.' + k), x; if (v === null) return; try { x = JSON.parse(v); } catch (e) { x = undefined; } if (x === null || T[k](x)) return; localStorage.setItem('taqbad.' + k, v); localStorage.removeItem('taqweem.' + k); } catch (e) { /* storage off */ }
+    });
+  })();
   function sg(k) { try { return sessionStorage.getItem(k); } catch (e) { return '9'; } }
   function ss(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* storage off */ } }
   /* open again from the files that came inside the installed app; the saved data is not touched */
