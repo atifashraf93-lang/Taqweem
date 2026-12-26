@@ -2,6 +2,7 @@ package pk.smaa.taqweem;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -28,7 +29,7 @@ import java.util.zip.ZipFile;
 @CapacitorPlugin(name = "Upd")
 public class UpdPlugin extends Plugin {
     /** Bump this whenever the Java side changes in a way the web files depend on. */
-    static final int API = 2;
+    static final int API = 3;
     static final String OTA_PREFS = "smaa.ota";
 
     private Context ctx() { return getContext().getApplicationContext(); }
@@ -133,6 +134,8 @@ public class UpdPlugin extends Plugin {
                         byte[] b = new byte[32768];
                         int n;
                         while ((n = in.read(b)) > 0) os.write(b, 0, n);
+                        /* on the disk for certain, also if the battery is pulled now */
+                        if (e.getName().endsWith(".html") || e.getName().endsWith(".js")) ((FileOutputStream) os).getFD().sync();
                         os.close();
                         in.close();
                     }
@@ -142,7 +145,8 @@ public class UpdPlugin extends Plugin {
                     File[] old = base.listFiles();
                     /* never delete the files this session is running from */
                     String cur = getBridge().getServerBasePath();
-                    if (old != null) for (File x : old) if (!x.getName().equals(String.valueOf(build)) && (cur == null || !cur.startsWith(x.getAbsolutePath()))) wipe(x);
+                    String good = getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE).getString("good", "");
+                    if (old != null) for (File x : old) if (!x.getName().equals(String.valueOf(build)) && !good.equals(x.getAbsolutePath()) && (cur == null || !cur.equals(x.getAbsolutePath()))) wipe(x);
                     getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE).edit().putBoolean("ok", false).putInt("boots", 0).commit();
                     /* the next opening starts with the new files; the open screen is not disturbed */
                     getContext().getSharedPreferences("CapWebViewSettings", Context.MODE_PRIVATE).edit().putString("serverBasePath", dir.getAbsolutePath()).commit();
@@ -150,7 +154,11 @@ public class UpdPlugin extends Plugin {
                     r.put("set", true);
                     r.put("path", dir.getAbsolutePath());
                     call.resolve(r);
-                } catch (Throwable t) { call.reject("ota: " + t); }
+                } catch (Throwable t) {
+                    /* half a bundle must never stay behind */
+                    try { String cur = getBridge().getServerBasePath(); File dir = new File(new File(ctx().getFilesDir(), "ota"), String.valueOf(build)); if (build > 0 && !dir.getAbsolutePath().equals(cur)) wipe(dir); new File(ctx().getCacheDir(), "ota.zip").delete(); } catch (Throwable x) { /* ignore */ }
+                    call.reject("ota: " + t);
+                }
             }
         }).start();
     }
@@ -165,7 +173,13 @@ public class UpdPlugin extends Plugin {
     /** The new bundle started and ran fine: stop the rollback guard. */
     @PluginMethod
     public void otaOk(PluginCall call) {
-        getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE).edit().putBoolean("ok", true).putInt("boots", 0).apply();
+        String cur = getBridge().getServerBasePath();
+        SharedPreferences.Editor e = getContext().getSharedPreferences(OTA_PREFS, Context.MODE_PRIVATE).edit();
+        String next = getContext().getSharedPreferences("CapWebViewSettings", Context.MODE_PRIVATE).getString("serverBasePath", "");
+        if (cur != null && cur.startsWith("/")) e.putString("good", cur);
+        /* a newer bundle may already be waiting for the next opening: that one is not proven yet */
+        if (next == null || next.isEmpty() || next.equals(cur)) e.putBoolean("ok", true).putInt("boots", 0);
+        e.commit();
         call.resolve();
     }
 
