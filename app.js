@@ -1613,9 +1613,10 @@
       if (q && normAr(h[1] + ' ' + h[2] + ' ' + h[3]).indexOf(q) < 0) return '';
       shown++;
       var on = hfav.indexOf(i) > -1;
-      return '<div class="hcard" id="hd' + i + '"><div class="ht"><span>' + HT[h[0]] + '</span><span>' + ur(i + 1) + '</span></div><div class="har">' + hEsc(h[1]) + '</div><div class="hur">' + hEsc(h[2]) + '</div><div class="hs">' + hEsc(h[3]) + '</div><div class="hact"><button data-hfav="' + i + '" aria-pressed="' + on + '">' + (on ? '★ پسندیدہ' : '☆ پسندیدہ') + '</button><button data-hcard="' + i + '">🖼️ کارڈ</button><button data-hshare="' + i + '">شیئر</button></div></div>';
+      return '<div class="hcard" id="hd' + i + '"><div class="ht"><span>' + HT[h[0]] + '</span><span>' + ur(i + 1) + '</span></div><div class="har">' + hEsc(h[1]) + '</div><div class="hur">' + hEsc(h[2]) + '</div><div class="hs">' + hEsc(h[3]) + '</div><div class="hact">' + (h[4] && window.TaqweemKutub ? '<button data-kref="' + h[4][0] + ':' + h[4][1] + '">کتاب میں پڑھیں</button>' : '') + '<button data-hfav="' + i + '" aria-pressed="' + on + '">' + (on ? '★ پسندیدہ' : '☆ پسندیدہ') + '</button><button data-hcard="' + i + '">🖼️ کارڈ</button><button data-hshare="' + i + '">شیئر</button></div></div>';
     }).join('');
-    $('#hList').innerHTML = html + (shown ? '<p class="hnote">ترجمہ و حوالہ مختصر ہے۔ مکمل تفصیل کے لیے مستند کتبِ حدیث اور اہلِ علم سے رجوع کریں۔</p>' : '<div class="empty">کوئی حدیث نہیں ملی۔</div>');
+    var full = window.TaqweemKutub && hst.topic !== 'fav' ? '<button class="kfull" data-kopen="' + (q ? 'find" data-q="' + hEsc(hst.q.trim()).replace(/"/g, '&quot;') : 'shelf') + '"><b>' + (q ? 'مکمل کتبِ حدیث میں تلاش کریں' : 'مکمل کتبِ حدیث پڑھیں') + '</b><small>' + ur(TaqweemKutub.total) + ' احادیث، حدیث نمبر کے ساتھ: بخاری، مسلم، ابو داؤد، ترمذی، نسائی، ابن ماجہ، موطا</small></button>' : '';
+    $('#hList').innerHTML = full + html + (shown ? '<p class="hnote">ترجمہ و حوالہ مختصر ہے۔ مکمل تفصیل کے لیے مستند کتبِ حدیث اور اہلِ علم سے رجوع کریں۔</p>' : '<div class="empty">کوئی حدیث نہیں ملی۔</div>');
     $('#hCount').textContent = '· ' + ur(shown);
     if (focus != null) { var el = document.getElementById('hd' + focus); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } }
   }
@@ -2276,10 +2277,10 @@
   });
   document.addEventListener('click', function (e) { if (e.target.closest('[data-duas]')) openDuas(); });
 
-  /* ---------- kutub khana (links only, no book text inside the app) ---------- */
+  /* ---------- kutub khana: books read in the app (kutub.js) first, then links to books that are still under copyright ---------- */
   var BK = window.BOOKS || [], BCATS = window.BOOK_CATS || {}, bst = { cat: 'all', q: '' }, bfav = store('bfav') || [];
   function bookCard(b, i) {
-    return '<div class="hcard"><div class="bk"><div class="bt"><b>' + hEsc(b[1]) + '</b>' + (b[2] ? '<small>' + hEsc(b[2]) + '</small>' : '') + '</div><a class="rd" href="' + hEsc(b[3]) + '" target="_blank" rel="noopener">پڑھیں</a></div>' +
+    return '<div class="hcard"><div class="bk"><div class="bt"><b>' + hEsc(b[1]) + '</b>' + (b[2] ? '<small>' + hEsc(b[2]) + '</small>' : '') + '</div><a class="rd" href="' + hEsc(b[3]) + '" target="_blank" rel="noopener">ویب پر</a></div>' +
       '<div class="hact"><button data-bfav="' + i + '" aria-pressed="' + (bfav.indexOf(i) >= 0) + '">پسندیدہ</button></div></div>';
   }
   function paintBooks() {
@@ -2288,14 +2289,17 @@
     }).join('');
     var q = bst.q.trim(), html = '', n = 0, lastCat = '';
     var groups = bst.cat === 'all' || bst.cat === 'fav' || q;
+    var sh = window.TaqweemKutub && (bst.cat === 'all' || bst.cat === 'had') ? TaqweemKutub.shelf(q) : { n: 0, html: '' };
     BK.forEach(function (b, i) {
+      if (sh.html !== undefined && b[4] && bst.cat !== 'fav' && window.TaqweemKutub) return; /* the whole book is in the app */
       if (bst.cat === 'fav' ? bfav.indexOf(i) < 0 : (bst.cat !== 'all' && b[0] !== bst.cat)) return;
       if (q && (b[1] + ' ' + b[2] + ' ' + (window.BOOK_AUTH[b[0]] || '')).indexOf(q) < 0) return;
       if (groups && b[0] !== lastCat) { lastCat = b[0]; html += '<h2 class="bkh">' + hEsc(window.BOOK_AUTH[b[0]] || '') + '</h2>'; }
       html += bookCard(b, i); n++;
     });
-    $('#bkCount').textContent = '(' + ur(n) + ')';
-    $('#bkList').innerHTML = (html || '<p class="hnote">کوئی کتاب نہیں ملی۔</p>') + '<p class="hnote">کتابوں کا متن ایپ میں محفوظ نہیں۔ "پڑھیں" دبانے پر Rekhta کی ویب سائٹ کھلتی ہے، جس کے لیے انٹرنیٹ چاہیے۔</p>';
+    $('#bkCount').textContent = '(' + ur(n + sh.n) + ')';
+    if (html) html = '<details class="kweb"' + (sh.n ? '' : ' open') + '><summary>ویب سائٹ پر کھلنے والی کتابیں (' + ur(n) + ')</summary><p class="hnote">ان کتابوں کے حقوق محفوظ ہیں، اس لیے ان کا متن ایپ میں نہیں رکھا جا سکتا۔ یہ Rekhta کی ویب سائٹ پر کھلتی ہیں۔</p>' + html + '</details>';
+    $('#bkList').innerHTML = (sh.html + html || '<p class="hnote">کوئی کتاب نہیں ملی۔</p>') + (sh.n ? '<p class="hnote">کتاب ایپ کے اندر ہی کھلتی ہے۔ پہلی بار انٹرنیٹ چاہیے؛ حدیث کا جو باب کھل جائے وہ فون میں رہتا ہے۔</p>' : '');
   }
   function openBooks() { bst = { cat: 'all', q: '' }; $('#bkSearch').value = ''; $('#books').hidden = false; paintBooks(); $('#bkList').scrollTop = 0; }
   $('#bkBack').addEventListener('click', function () { $('#books').hidden = true; });
