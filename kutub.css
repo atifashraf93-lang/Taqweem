@@ -46,6 +46,13 @@
 .kpg .kform input { width: 72px; flex: none; text-align: center; margin-left: 8px; }
 .kpgi { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; border-radius: 8px; background: #fff; }
 .kpgi.z { width: 190%; max-width: none; }
+.dthemes { margin-top: 12px; } .dthemes summary, .dtf summary { min-height: 44px; line-height: 2.6; cursor: pointer; font-size: 15.5px; color: var(--accent); }
+.dtg { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
+.dtg button { text-align: right; padding: 6px 12px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); min-width: 0; }
+.dtg b { display: block; font-size: 15px; line-height: 1.9; font-weight: 600; } .dtg span { color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+.dwrap { display: flex; flex-wrap: wrap; } .dwrap button, .dwrap select { margin: 4px 0 4px 8px; min-height: 42px; max-width: 100%; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+.dwrap button[aria-pressed="true"], .dh1 button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#pClk { direction: ltr; font-size: 13px; }
 .kweb { margin-top: 16px; border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px 10px; }
 .kweb summary { min-height: 44px; line-height: 2.6; font-size: 15px; cursor: pointer; }
 .kfull { display: block; width: 100%; margin-top: 8px; padding: 8px 14px; border-radius: 16px; border: 1px solid var(--accent); background: var(--surface-hi); color: var(--text); text-align: right; }
