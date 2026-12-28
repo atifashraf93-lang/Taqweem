@@ -3,8 +3,8 @@
    Everything is saved on the phone. Fasting is shared with the fasting tracker; prayers are read from the prayer tracker. */
 (function () {
   'use strict';
-  var R = window.RAMADAN, Core = window.TaqweemCore, T = window.TaqweemTimes, D = window.TaqweemDaily;
-  if (!R || !Core || !T || !D) return;
+  var R = window.RAMADAN, Core = window.TaqweemCore, T = window.TaqweemTimes, D = window.TaqweemDaily, Data = window.TaqweemData;
+  if (!R || !Core || !T || !D || !Data) return;
   var esc = D.esc, ur = D.ur;
   function $(s, r) { return (r || document).querySelector(s); }
   function store(k, v) {
@@ -28,11 +28,35 @@
   function phase() {
     var tn = todayNum(), h = hij(tn); if (!h) return null;
     if (h.m === 9) return { kind: 'ramadan', h: h, day: h.d };
-    if (h.m === 8 && h.d >= 15) {
-      for (var i = 1; i < 20; i++) { var x = hij(tn + i); if (x && x.m === 9) return { kind: 'before', h: h, left: i }; }
-    }
-    return null;
+    var st = startNum(tn);
+    return st && st - tn <= 120 ? { kind: 'before', h: h, left: st - tn, st: st } : null;
   }
+  /* day number of the next 1 Ramadan (kept until the day or the Hijri setting changes) */
+  var stKey = '', stNum = 0;
+  function startNum(tn) {
+    var k = tn + '|' + T.state.hoff;
+    if (k !== stKey) {
+      stKey = k; stNum = 0;
+      for (var i = 1; i <= 121; i++) { var x = hij(tn + i); if (x && x.m === 9) { stNum = tn + i; break; } }
+    }
+    return stNum;
+  }
+  /* the countdown runs to the end of the first Sehri */
+  function firstFajr(p) {
+    var g = Core.gregFromDayNum(p.st), d = new Date(g.y, g.m - 1, g.d), t = T.dayTimes(d);
+    return t && t.fajr ? t.fajr : d;
+  }
+  function firstText(p) { var g = Core.gregFromDayNum(p.st); return Data.WEEKDAYS[g.wd] + '، ' + ur(g.d) + ' ' + Data.GREG_MONTHS[g.m - 1] + ' ' + ur(g.y); }
+  function parts(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60]; }
+  function two(n) { return ur(n < 10 ? '0' + n : n); }
+  function boxes(tgt) {
+    var v = parts(tgt - new Date());
+    return '<div class="rcd4" data-rcd="' + (+tgt) + '" role="timer" aria-live="off">' + ['دن', 'گھنٹے', 'منٹ', 'سیکنڈ'].map(function (n, i) { return '<span><b>' + (i ? two(v[i]) : ur(v[i])) + '</b><small>' + n + '</small></span>'; }).join('') + '</div>';
+  }
+
+  /* ---------- getting ready for Ramadan: { y: 1448, i: { qaza: 1 } } ---------- */
+  function prep(p) { var r = store('ramprep'), y = p.h.m > 9 ? p.h.y + 1 : p.h.y; return r && typeof r === 'object' && r.y === y && r.i && typeof r.i === 'object' ? r : { y: y, i: {} }; }
+  function prepDone(r) { return R.prep.filter(function (x) { return r.i[x.id]; }).length; }
   function ashraOf(d) { return R.ashra[d <= 10 ? 0 : d <= 20 ? 1 : 2]; }
   function hms(ms) {
     var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; s = s % 60;
@@ -70,9 +94,11 @@
     if (!p) { c.hidden = true; return; }
     c.hidden = false;
     if (p.kind === 'before') {
-      c.innerHTML = '<div class="rtop"><span class="rmoon"></span><div><small>رمضان المبارک کی آمد</small><b>' + ur(p.left) + ' دن باقی</b></div></div>' +
-        '<p class="rline">تیاری ابھی سے شروع کریں: قضا روزے، قرآن کا ہدف اور ضروری خریداری۔</p>' +
-        '<div class="rbtns"><button data-rtab="guide">رمضان کیسے گزاریں</button></div>';
+      var ff = firstFajr(p);
+      c.innerHTML = '<div class="rtop"><span class="rmoon"></span><div><small>پہلے روزے کی سحری تک</small><b>رمضان المبارک کی آمد</b></div></div>' + boxes(ff) +
+        '<p class="rline">متوقع پہلا روزہ: <b>' + firstText(p) + '</b><br>چاند کے حساب سے ایک دن آگے پیچھے ہو سکتا ہے۔</p>' +
+        '<div class="rbtns"><button data-rtab="today">رمضان کی تیاری <b>' + ur(prepDone(prep(p))) + '/' + ur(R.prep.length) + '</b></button><button data-rtab="guide">رمضان کیسے گزاریں</button></div>';
+      c._tgt = null;
       return;
     }
     var a = ashraOf(p.day), now = new Date(), t = T.dayTimes(now), lbl = '', tgt = null, prog = 0;
@@ -91,6 +117,14 @@
     c._tgt = tgt;
   }
   setInterval(function () {
+    if (document.hidden) return;
+    var over = false;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rcd]'), function (x) {
+      var ms = +x.getAttribute('data-rcd') - new Date(), v = parts(ms), b = x.querySelectorAll('b');
+      if (ms <= 0) over = true;
+      for (var i = 0; i < 4; i++) { var tx = i ? two(v[i]) : ur(v[i]); if (b[i].textContent !== tx) b[i].textContent = tx; }
+    });
+    if (over) { paintCard(); if (el && !el.hidden) paint(); }
     if (!card || card.hidden || !card._tgt) return;
     var left = card._tgt - new Date(), el = $('#rCd', card);
     if (left <= 0) paintCard(); else if (el) el.textContent = hms(left);
@@ -113,7 +147,14 @@
   function open(t) { build(); tab = t || 'today'; el.hidden = false; paint(); $('#rBody').scrollTop = 0; }
 
   function pToday(p) {
-    if (!p || p.kind !== 'ramadan') return '<div class="rempty">روزانہ کی چیک لسٹ رمضان المبارک میں کھلے گی۔' + (p && p.kind === 'before' ? ' رمضان میں ' + ur(p.left) + ' دن باقی ہیں۔' : '') + '<br>تب تک رہنما پڑھ کر تیاری کریں۔</div>';
+    if (p && p.kind === 'before') {
+      var q = prep(p), qn = prepDone(q);
+      return boxes(firstFajr(p)) + '<p class="rnote">متوقع پہلا روزہ: ' + firstText(p) + '۔ چاند کے حساب سے ایک دن آگے پیچھے ہو سکتا ہے۔</p>' +
+        '<div class="rsum"><div class="rring" style="--p:' + Math.round(qn / R.prep.length * 100) + '"><i>' + ur(qn) + '/' + ur(R.prep.length) + '</i></div><div><b>رمضان کی تیاری</b><small>جو کام ہو جائے اس پر نشان لگائیں</small></div></div>' +
+        R.prep.map(function (x) { var on = !!q.i[x.id]; return '<button class="rchk' + (on ? ' on' : '') + '" data-rp="' + x.id + '" aria-pressed="' + on + '"><span class="rbox">' + (on ? '✓' : '') + '</span><span class="rct"><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></span></button>'; }).join('') +
+        '<p class="rnote">روزانہ کے اعمال کی فہرست پہلے روزے سے خود کھل جائے گی۔</p>';
+    }
+    if (!p || p.kind !== 'ramadan') return '<div class="rempty">روزانہ کی چیک لسٹ رمضان المبارک میں کھلے گی۔<br>تب تک رہنما پڑھ کر تیاری کریں۔</div>';
     var r = syncToday(p), dn = doneCount(r), a = ashraOf(p.day), pct = Math.round(dn / R.checks.length * 100);
     return '<div class="rsum"><div class="rring" style="--p:' + pct + '"><i>' + ur(dn) + '/' + ur(R.checks.length) + '</i></div><div><b>روزہ ' + ur(p.day) + ' کے اعمال</b><small>' + esc(a.n) + '</small></div></div>' +
       R.checks.map(function (c) {
@@ -152,11 +193,13 @@
   }
   function paint() {
     var p = phase();
-    $('#rSub').textContent = p && p.kind === 'ramadan' ? 'روزہ ' + ur(p.day) + ' · ' + ashraOf(p.day).n : p && p.kind === 'before' ? 'رمضان میں ' + ur(p.left) + ' دن باقی' : 'ہم رمضان کیسے گزاریں';
-    Array.prototype.forEach.call($('#rTabs').children, function (b) { b.className = b.dataset.rt === tab ? 'on' : ''; });
+    $('#rSub').textContent = p && p.kind === 'ramadan' ? 'روزہ ' + ur(p.day) + ' · ' + ashraOf(p.day).n : p && p.kind === 'before' ? 'پہلا روزہ: ' + firstText(p) : 'ہم رمضان کیسے گزاریں';
+    Array.prototype.forEach.call($('#rTabs').children, function (b) { b.className = b.dataset.rt === tab ? 'on' : ''; if (b.dataset.rt === 'today') b.textContent = p && p.kind === 'before' ? 'تیاری' : 'آج کے اعمال'; });
     $('#rBody').innerHTML = tab === 'chart' ? pChart(p) : tab === 'guide' ? pGuide() : pToday(p);
   }
   function onBody(e) {
+    var pb = e.target.closest('[data-rp]'), pp = pb && phase();
+    if (pb) { if (pp && pp.kind === 'before') { var pr = prep(pp), pi = pb.dataset.rp; if (pr.i[pi]) delete pr.i[pi]; else pr.i[pi] = 1; store('ramprep', pr); buzz(); paint(); } return; }
     var b = e.target.closest('[data-rc]'); if (!b) return;
     var p = phase(); if (!p || p.kind !== 'ramadan') return;
     var id = b.dataset.rc;
