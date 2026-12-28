@@ -12,6 +12,11 @@
 .rcount { margin-top: 8px; text-align: center; }
 .rcount small { display: block; color: var(--muted); font-size: 13px; line-height: 1.8; }
 .rcount b { display: block; font-size: 34px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; color: #fff8e1; font-family: system-ui, sans-serif; direction: ltr; }
+.rcd4 { display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 8px; margin-top: 10px; }
+.rcd4 span { display: block; text-align: center; padding: 4px 2px 6px; border-radius: 14px; background: #0b2b27; border: 1px solid rgba(233,196,106,.3); }
+.rcd4 b { display: block; font-size: 28px; font-weight: 700; line-height: 1.5; color: #fff8e1; font-family: system-ui, sans-serif; }
+.rcd4 small { display: block; font-size: 12.5px; line-height: 1.7; color: #e9c46a; }
+.rline b { color: var(--text); font-weight: 600; }
 .rbar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; margin: 4px 0 8px; direction: ltr; }
 .rbar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 .rtimes { display: flex; gap: 8px; }
@@ -87,3 +92,7 @@
 .rlist.bad h4 { color: #f19a8c; } .rlist.ok h4 { color: var(--ok); }
 .rlist ul { margin: 0; padding: 0 18px 4px 0; }
 .rlist li { line-height: 2.1; font-size: 14px; }
+
+/* these cards stay dark in every theme, so their own colours stay light */
+.rcard, .rhero { --text: #f4efe3; --muted: #b5c8c1; --accent: #e9c46a; --accent-2: #c99a3c; --on-accent: #1b1405; color: var(--text); }
+html[data-theme="light"] #ramadan .rar, html[data-theme="desert"] #ramadan .rar { color: var(--text); }

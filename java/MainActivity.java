@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.FrameLayout;
@@ -182,6 +183,27 @@ public class MainActivity extends BridgeActivity {
     @Override public void onDestroy() {
         hand.removeCallbacks(again);
         super.onDestroy();
+    }
+
+    /* back button: the page closes its top screen (back.js); if there is none, or the page does not answer, Android leaves the app */
+    private boolean asking = false;
+    private void leave() { asking = false; if (!isFinishing() && !isDestroyed()) super.onBackPressed(); }
+    @Override public void onBackPressed() {
+        if (asking) return;
+        WebView v = getBridge() == null ? null : getBridge().getWebView();
+        if (v == null) { leave(); return; }
+        asking = true;
+        final Runnable late = new Runnable() { @Override public void run() { if (asking) leave(); } };
+        hand.postDelayed(late, 1200);
+        try {
+            v.evaluateJavascript("!!(window.TaqweemBack && TaqweemBack())", new ValueCallback<String>() {
+                @Override public void onReceiveValue(String r) {
+                    hand.removeCallbacks(late);
+                    if (!asking) return;
+                    if ("true".equals(r)) asking = false; else leave();
+                }
+            });
+        } catch (RuntimeException e) { hand.removeCallbacks(late); leave(); }
     }
 
     /* the wrapper's own versions of these expect a page and would stop the app without one */
