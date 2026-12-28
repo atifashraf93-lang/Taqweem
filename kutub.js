@@ -89,7 +89,7 @@
     if (!st.length) { seq++; el.hidden = true; $('#kL').innerHTML = ''; var q = $('#bkSearch'); if (q && !$('#books').hidden) q.dispatchEvent(new Event('input')); return; }
     show(st[st.length - 1], true);
   }
-  function push(c) { build(); var p = st[st.length - 1]; if (p && !el.hidden) p.y = $('#kL').scrollTop; else st = []; st.push(c); el.hidden = false; show(c); }
+  function push(c) { build(); var p = st[st.length - 1]; if (p && !el.hidden && p.v === c.v && p.b === c.b && p.s === c.s && p.n === c.n && (p.q || '') === (c.q || '')) return; if (p && !el.hidden) p.y = $('#kL').scrollTop; else st = []; st.push(c); el.hidden = false; show(c); }
   function show(c, again) {
     seq++; $('#kBar').innerHTML = ''; $('#kTools').innerHTML = ''; el.className = 'ks' + size + (noAr ? ' noar' : '') + (c.v === 'scan' ? ' scan' : '');
     ({ list: vList, read: vRead, find: vFind, marks: vMarks, scan: vScan })[c.v](c, again);
