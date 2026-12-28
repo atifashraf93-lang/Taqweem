@@ -292,5 +292,5 @@
     else if (t.dataset.kopen === 'marks') push({ v: 'marks' });
     else push({ v: 'find', b: 'bukhari', q: t.dataset.q || '' });
   });
-  window.TaqweemKutub = { shelf: shelf, open: openAt, total: KB.reduce(function (a, b) { return a + b.n; }, 0), load: load, back: function () { if (el && !el.hidden) { back(); return true; } return false; } };
+  window.TaqweemKutub = { shelf: shelf, open: openAt, total: KB.reduce(function (a, b) { return a + b.n; }, 0), load: load, cache: { get: dbGet, put: dbPut }, back: function () { if (el && !el.hidden) { back(); return true; } return false; } };
 })();

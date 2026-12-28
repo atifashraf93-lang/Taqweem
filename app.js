@@ -899,7 +899,7 @@
     if (!s) return;
     $('#pCover').textContent = s[1];
     $('#pTitle').textContent = 'سورۃ ' + s[0];
-    $('#pArt').textContent = (audioMode() === 'ur' ? reciter()[1] + ' · اردو: شمشاد علی خان' : reciter()[1]) + ' · ' + ur(s[2]) + ' آیات';
+    $('#pArt').textContent = (audioMode() === 'ur' ? reciter()[1] + ' · اردو: شمشاد علی خان' : reciter()[1]) + '، ' + ur(s[2]) + ' آیات';
     miniWho = 'q'; $('#miniAr').textContent = s[1];
     $('#miniU').textContent = s[0];
     $('#mini').hidden = false;
@@ -1617,7 +1617,7 @@
     }).join('');
     var full = window.TaqweemKutub && hst.topic !== 'fav' ? '<button class="kfull" data-kopen="' + (q ? 'find" data-q="' + hEsc(hst.q.trim()).replace(/"/g, '&quot;') : 'shelf') + '"><b>' + (q ? 'مکمل کتبِ حدیث میں تلاش کریں' : 'مکمل کتبِ حدیث پڑھیں') + '</b><small>' + ur(TaqweemKutub.total) + ' احادیث، حدیث نمبر کے ساتھ: بخاری، مسلم، ابو داؤد، ترمذی، نسائی، ابن ماجہ، موطا</small></button>' : '';
     $('#hList').innerHTML = full + html + (shown ? '<p class="hnote">ترجمہ و حوالہ مختصر ہے۔ مکمل تفصیل کے لیے مستند کتبِ حدیث اور اہلِ علم سے رجوع کریں۔</p>' : '<div class="empty">کوئی حدیث نہیں ملی۔</div>');
-    $('#hCount').textContent = '· ' + ur(shown);
+    $('#hCount').textContent = '(' + ur(shown) + ')';
     if (focus != null) { var el = document.getElementById('hd' + focus); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } }
   }
   function openHadith(focus) { hst = { topic: 'all', q: '' }; $('#hSearch').value = ''; $('#hadith').hidden = false; paintHadith(focus); if (focus == null) $('#hList').scrollTop = 0; }

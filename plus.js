@@ -75,7 +75,7 @@
     var qr = [], hr = [];
     if (sst.kind !== 'h') qr = qIndex.filter(function (r) { return ms.some(function (m) { return m.words.length && (m.test(r.nu) || m.test(r.na)); }); });
     if (sst.kind !== 'q') hr = hIndex.filter(function (r) { return ms.some(function (m) { return m.words.length && m.test(r.nt); }); });
-    $('#xsCount').textContent = '· ' + ur(qr.length + hr.length);
+    $('#xsCount').textContent = '(' + ur(qr.length + hr.length) + ')';
     var html = '';
     function more(key, total) { return total > sst.limit[key] ? '<button class="btn ghost" data-xmore="' + key + '" style="margin-top:10px">مزید دکھائیں (' + ur(total - sst.limit[key]) + ')</button>' : ''; }
     if (hr.length) {

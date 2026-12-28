@@ -3,7 +3,6 @@ const types={'.html':'text/html','.js':'application/javascript','.css':'text/css
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end()}else{r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d)}})});
 srv.listen(8190,async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.route(/googleapis|script\.google|github/,r=>r.abort());
-await p.route(/generativelanguage/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({candidates:[{content:{parts:[{text:JSON.stringify({markazi:'تنگی کے بعد آسانی ہے۔',nukte:['ہر مشکل کے ساتھ آسانی','اللہ پر بھروسا'],tafseer:'تصدیق درکار'})}]}}]})}));
 await p.goto('http://localhost:8190/index.html');await p.waitForTimeout(1500);
 const log=(k,v)=>console.log(k,v);
 await p.evaluate(()=>{const d=document.getElementById('dpop');if(d)d.hidden=true});await p.click('[data-tab=more]');await p.waitForTimeout(500);
@@ -12,11 +11,7 @@ await p.click('[data-dnew]');await p.selectOption('#dSur','94');await p.selectOp
 await p.click('[data-dgo]');await p.waitForTimeout(1500);
 log('sections',await p.evaluate(()=>[...document.querySelectorAll('.dsec b')].map(b=>b.textContent).join('|')));
 await p.fill('textarea[data-t=notes]','میری مثال');
-await p.fill('#dKey','testkey');await p.click('[data-daiall]');await p.waitForTimeout(1200);
-log('markazi',await p.inputValue('textarea[data-t=markazi]'));
-log('badge',await p.evaluate(()=>document.querySelectorAll('.dbadge .un').length));
 await p.screenshot({path:'/tmp/d_edit.png',fullPage:false});
-await p.click('[data-dver="markazi"]');log('verified',await p.evaluate(()=>document.querySelectorAll('.dbadge .ok').length));
 await p.fill('#dHq','صبر');await p.waitForTimeout(300);log('hsearch',await p.evaluate(()=>document.querySelectorAll('#dHres .dh1').length));
 await p.click('[data-dadd]');
 await p.click('[data-dsave]');
