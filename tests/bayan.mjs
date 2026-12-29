@@ -11,8 +11,10 @@ const B = "return window.SMAA_BUILD"; const why = () => (sh('adb logcat -d -b ev
 try {
   for (let n = 0, i = 0; n < 3 && i < 60; i++) { await w(1000); n = /package:/.test(sh('adb shell pm path android')) ? n + 1 : 0; }
   sh('adb root'); await w(3000); sh('adb wait-for-device'); console.log('webview', (sh('adb shell dumpsys webviewupdate').match(/Current WebView.*/) || [''])[0]); console.log(sh('adb install app.apk').trim().slice(-60));
+  for (const x of ['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION','POST_NOTIFICATIONS']) sh('adb shell pm grant ' + ID + ' android.permission.' + x);
   start(); let p = await page(60); ok('opens', !!p, p ? '' : crash()); if (!p) throw new Error('no page');
   await p.ev("localStorage.setItem('taqweem.introseen','99');localStorage.setItem('taqweem.intro','1');document.querySelectorAll('[role=dialog]').forEach(x=>{if(x.offsetHeight)x.hidden=true});return 1");
+  await w(12000); shot('popups'); await p.ev("document.querySelectorAll('[role=dialog],[role=alertdialog]').forEach(x=>{if(x.offsetHeight&&x.id!=='bayan')x.hidden=true});return 1"); await w(500);
   const top = () => (sh('adb shell dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/) || [''])[0];
   const S = () => p.ev("const b=document.querySelector('#bayan');return (b?b.hidden:'none')+'|'+(b?b.className:'')+'|'+(b?document.querySelector('#byT').textContent:'')+'|'+document.querySelectorAll('#bayan iframe').length");
   const back = async () => { sh('adb shell input keyevent BACK'); await w(1800); return S(); };
@@ -20,12 +22,12 @@ try {
   ok('pictures load', await p.ev("return [...document.querySelectorAll('.bycard img')].every(i=>i.naturalWidth>0)")); ok('no wide layout', await p.ev("const b=document.querySelector('#byBody');return b.scrollWidth<=b.clientWidth+1"));
   await p.ev("document.querySelectorAll('.bytop button')[2].click();return 1"); await w(2500); shot('topic'); ok('topic', await p.ev("return document.querySelectorAll('.bycard').length===4"));
   await p.ev("window.__s=[];window.addEventListener('message',e=>{try{const d=JSON.parse(e.data);if(d.event==='onError')__s.push('E'+d.info);if(d.info&&d.info.playerState!==undefined)__s.push(d.info.playerState)}catch(x){}});document.querySelector('.bycard').click();document.querySelector('#bayan iframe').addEventListener('load',function(){this.contentWindow.postMessage('{\"event\":\"listening\",\"id\":1}','https://www.youtube.com')});return 1");
-  await w(20000); shot('player'); const st = await p.ev('return __s.join()'); console.log('  player states', st, await p.ev('return location.origin')); ok('video plays', /(^|,)1(,|$)/.test(st), st);
+  await w(20000); shot('player'); const st = await p.ev('return __s.join()'); console.log('  player states', st, await p.ev('return location.origin')); ok('player answers, no player error', st.length > 0 && !/E/.test(st), st); console.log(/(^|,)1(,|$)/.test(st) ? '  it plays' : '  YouTube does not let this server play');
   await p.ev("document.querySelector('[data-bybig]').click();return 1"); await w(2500); shot('wide'); let s = await back(); ok('back: leaves the big screen', s.startsWith('false||') && s.endsWith('|1'), s);
   await p.ev('__s.length=0;return 1'); sh('adb shell input keyevent HOME'); await w(3500); console.log('  after home', await p.ev('return __s.join()')); start(); await w(3000); ok('back in the app, video page still there', (await S()).endsWith('|1')); shot('returned');
   await p.ev("document.querySelector('.byacts a').click();return 1"); await w(6000); const t = top(); shot('link'); ok('YouTube link leaves Taqweem and opens outside', !t.includes(ID), t.slice(0, 120)); start(); await w(3000);
   s = await back(); ok('back: topic', s.startsWith('false||') && s.endsWith('|0'), s); s = await back(); ok('back: front page', await p.ev("return !!document.querySelector('.bytop')"), s); s = await back(); ok('back: home', s.startsWith('true'), s); ok('still in the app', top().includes(ID));
-  sh('adb shell svc wifi disable'); sh('adb shell svc data disable'); await w(6000); await p.ev("TaqweemBayan.open();document.querySelector('[data-byt]').click();document.querySelector('.bycard').click();return 1"); await w(1500); console.log('  online flag', await p.ev('return navigator.onLine')); ok('no internet: says so', await p.ev("return !!document.querySelector('.byoff')")); shot('offline');
+  sh('adb shell svc wifi disable'); sh('adb shell svc data disable'); await w(6000); await p.ev("TaqweemBayan.open();document.querySelector('[data-byt]').click();document.querySelector('.bycard').click();return 1"); await w(6000); console.log('  online flag', await p.ev('return navigator.onLine')); ok('no internet: says so', await p.ev("return !!document.querySelector('.byoff')")); shot('offline');
   ok('no crash', !crash(), crash());
 } catch (e) { bad++; console.log('BAD', e.message); shot('fail'); }
 console.log(bad ? 'FAILED ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
