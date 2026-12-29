@@ -38,7 +38,7 @@
       (f.length ? '<button class="byrow" data-byfav><span class="bym"><b>محفوظ بیانات</b></span><span class="byn">' + cnt(f.length) + '</span></button>' : '') +
       '<h2>موضوعات</h2><div class="bytop">' + T.map(function (t, i) { return '<button data-byt="' + i + '"><span>' + t[0] + '</span><small>' + num(t[1].length) + '</small></button>'; }).join('') + '</div>' +
       '<h2>علما</h2>' + Object.keys(S).filter(function (k) { return has(k).length; }).map(function (k) { return '<button class="byrow" data-bys="' + k + '"><span class="bym"><b>' + S[k][0] + '</b>' + mark(k) + '</span><span class="byn">' + cnt(has(k).length) + '</span></button>'; }).join('') +
-      '<p class="hnote">بیانات YouTube سے چلتے ہیں، اس لیے انٹرنیٹ ضروری ہے۔ ہر بیان مقرر کی اپنی رائے ہے۔</p>';
+      '<p class="hnote">بیانات YouTube سے چلتے ہیں، اس لیے انٹرنیٹ ضروری ہے اور YouTube کے اپنے اشتہار آ سکتے ہیں۔ ہر بیان مقرر کی اپنی رائے ہے۔</p>';
   }
   function list(L) { return L.length ? L.map(card).join('') : '<p class="hnote">ابھی کوئی بیان محفوظ نہیں۔</p>'; }
   function draw() {
