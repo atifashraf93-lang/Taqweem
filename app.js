@@ -1225,7 +1225,7 @@
     }
     if (!html) html = '<div class="empty">اس سورت کا متن فائل میں نہیں ملا۔</div>';
     var who = tr && tr === transJ ? 'مولانا فتح محمد جالندھری رحمہ اللہ (یہی پڑھا جا رہا ہے)' : trans ? (trans.maududi ? 'مولانا ابوالاعلیٰ مودودی رحمہ اللہ' : 'درآمد شدہ فائل') : '';
-    box.innerHTML = '<div class="qtools"><button data-fs="-2" aria-label="چھوٹا">A−</button><button data-fs="2" aria-label="بڑا">A+</button><button id="qsync" aria-pressed="' + (store('qsync') !== false) + '">آیت نمایاں</button>' + (full ? '<button id="pSmall">ترتیبات</button>' : '') + '</div>' + html +
+    box.innerHTML = '<div class="qtools"><button data-fs="-2" aria-label="چھوٹا">A−</button><button data-fs="2" aria-label="بڑا">A+</button><button id="qsync" aria-pressed="' + (store('qsync') !== false) + '">آیت نمایاں</button>' + (full ? '<button id="pSmall">ترتیبات</button><span class="qbr"></span><button id="qUrV" aria-pressed="' + (audioMode() === 'ur') + '">اردو آواز</button><button id="qUrT" aria-pressed="' + (md !== 'ar') + '">اردو لکھائی</button>' : '') + '</div>' + html +
       '<div class="tcredit">' + (who ? 'ترجمہ: ' + who + ' · ' : '') + 'متن و ترجمہ ماخذ: <a href="https://tanzil.net" style="color:var(--accent)">tanzil.net</a>' + (trans && !trans.bundled ? '<button id="tRemove">ہٹائیں</button>' : '') + '</div>';
     hl = { n: player.n, i: -2, w: weights(), t: hl.t };
     paintHl(true);
@@ -1292,6 +1292,8 @@
     var f = e.target.closest && e.target.closest('[data-fs]');
     if (f) { var fk = full ? 'qfsb' : 'qfs'; store(fk, Math.min(full ? 72 : 44, Math.max(20, +(store(fk) || (full ? 38 : 28)) + +f.dataset.fs * (full ? 2 : 1)))); renderTranslation(); return; }
     var q = e.target.closest && e.target.closest('.qa'); if (q && !String(window.getSelection && window.getSelection())) { goAyah(+q.dataset.i); return; }
+    if (e.target.closest && e.target.closest('#qUrV')) { $('#pAm [data-am="' + (audioMode() === 'ur' ? 'ar' : 'ur') + '"]').click(); renderTranslation(); return; }
+    if (e.target.closest && e.target.closest('#qUrT')) { store('qmode', (store('qmode') || 'both') === 'ar' ? 'both' : 'ar'); renderTranslation(); return; }
     if (e.target.closest && e.target.closest('#qsync')) { store('qsync', store('qsync') === false); renderTranslation(); }
   });
   audio.addEventListener('timeupdate', function () { paintHl(false); });
