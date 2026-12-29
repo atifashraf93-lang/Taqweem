@@ -1824,6 +1824,7 @@
     if (/^(mp3|ogg|m4a|audio|track\s*\d*)$/i.test(tr.title) || tr.title.length < 4) tr = { name: tr.name, url: tr.url, title: r.title };
     nPlayIt({ id: 'ia:' + id + '/' + tr.name, t: tr.title, poet: [].concat(r.creator || '').join('، '), kind: 'آڈیو', audio: tr.url, arc: id, lic: r.lic, v: [] }); nOpenPl();
   }
+  document.addEventListener('taqweem:quiet', function () { [audio, naatAudio, tfAudio].forEach(function (a) { if (a && !a.paused) a.pause(); }); stopClips(); });
   function openNaat() { $('#naat').hidden = false; nList(); nMini(); }
   $('#nBack').addEventListener('click', function () { if (nSub) nList(); else $('#naat').hidden = true; });
   $('#nPBack').addEventListener('click', function () { nStop(); $('#nPl').hidden = true; });
