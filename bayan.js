@@ -71,13 +71,19 @@
   function load(x) {
     var f = body.querySelector('.byfr');
     if (!web) { f.innerHTML = pic(x); return; }
-    if (navigator.onLine === false) { f.innerHTML = '<div class="byoff"><p>انٹرنیٹ نہیں ہے۔</p><button data-byagain="' + x.id + '">دوبارہ کوشش کریں</button></div>'; return; }
+    function off() { frame = null; f.innerHTML = '<div class="byoff"><p>انٹرنیٹ نہیں ہے۔</p><button data-byagain="' + x.id + '">دوبارہ کوشش کریں</button></div>'; }
+    if (navigator.onLine === false) { off(); return; }
     try { document.dispatchEvent(new CustomEvent('taqweem:quiet')); } catch (e) { /* other sound just goes on */ }
     frame = document.createElement('iframe');
     frame.title = x.t; frame.allow = 'autoplay; encrypted-media';
     frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     frame.src = 'https://www.youtube.com/embed/' + x.id + '?autoplay=1&playsinline=1&rel=0&fs=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-    f.textContent = ''; f.appendChild(frame);
+    /* the web view does not always know that there is no internet: a small picture from YouTube tells it before the player shows */
+    var me = frame, t = new Image(); me.style.visibility = 'hidden';
+    t.onload = function () { me.style.visibility = ''; };
+    t.onerror = function () { if (frame === me) off(); };
+    t.src = 'https://i.ytimg.com/vi/' + x.id + '/default.jpg?' + Date.now();
+    f.textContent = ''; f.appendChild(me);
   }
   /* the video turned sideways over the whole screen; the web view of the app has no full screen of its own */
   function wide(on) {
