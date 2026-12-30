@@ -33,6 +33,11 @@ public class App extends Application {
         return java.util.Arrays.copyOfRange(all, i, all.length);
     }
 
+    @Override public void onCreate() {
+        super.onCreate();
+        Report.install(this);
+    }
+
     @Override public PackageManager getPackageManager() {
         if (Build.VERSION.SDK_INT >= 29) last.set(callers());
         return super.getPackageManager();

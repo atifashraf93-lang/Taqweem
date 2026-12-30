@@ -93,13 +93,24 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    /** This opening only shows why the last one failed. The page is not started, so the same trouble cannot close this screen too. */
+    private boolean report = false;
+    @Override public void setContentView(int id) {
+        if (report) { if (!stopped) { stopped = true; throw new IllegalStateException("report first"); } return; }
+        super.setContentView(id);
+    }
+    private boolean stopped = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(UpdPlugin.class);
         registerPlugin(WidgetPlugin.class);
-        guardOta();
+        Report.check(this);
+        report = Report.text != null;
+        if (!report) { Report.opened(this); guardOta(); }
         try { super.onCreate(savedInstanceState); } catch (RuntimeException e) { if (getBridge() != null) throw e; }
         catch (LinkageError e) { /* WebView files are being replaced right now */ }
+        if (report) { super.setContentView(Report.screen(this, new Runnable() { @Override public void run() { recreate(); } })); return; }
         if (getBridge() == null) { waitForWebView(); return; }
         tries = 0;
         showStart();
@@ -178,7 +189,7 @@ public class MainActivity extends BridgeActivity {
 
     private boolean shownNow = false;
 
-    @Override public void onStart() { super.onStart(); shownNow = true; if (getBridge() == null) later(tries > 20 ? 6000 : 2500); }
+    @Override public void onStart() { super.onStart(); shownNow = true; if (getBridge() == null && !report) later(tries > 20 ? 6000 : 2500); }
     @Override public void onStop() { shownNow = false; if (getBridge() == null) hand.removeCallbacks(again); super.onStop(); }
     @Override public void onDestroy() {
         hand.removeCallbacks(again);

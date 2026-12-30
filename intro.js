@@ -192,7 +192,7 @@
   var vr = store('ver'); if (!vr || vr.n !== NB) { vr = { n: NB, t: Date.now() }; store('ver', vr); }
   function updHtml() {
     var d = new Date(vr.t), H = d.getHours(), m = d.getMinutes(), r = function (a, b) { return '<p class="ab-u"><span>' + a + '</span><b>' + b + '</b></p>'; };
-    return '<div class="ab-g">آخری اپ ڈیٹ</div><div class="ab-ub">' + r('تاریخ', dday((window.SMAA_DATE || NW[0][0]) + 'T12:00:00')) + (NB ? r('ورژن', ur(NB)) : '') + r('اس فون پر', dday(vr.t) + '، ' + (H < 4 ? 'رات ' : H < 12 ? 'صبح ' : H < 16 ? 'دوپہر ' : H < 19 ? 'شام ' : 'رات ') + ur((H % 12 || 12) + ':' + (m < 10 ? '0' : '') + m)) + '</div>' +
+    return '<div class="ab-g">آخری اپ ڈیٹ</div><div class="ab-ub">' + r('تاریخ', dday((window.SMAA_DATE || NW[0][0]) + 'T12:00:00')) + (NB ? r('ورژن', ur(NB)) + '<p class="ab-u" id="abApp" style="display:none"><span>انسٹال شدہ ایپ</span><b></b></p>' : '') + r('اس فون پر', dday(vr.t) + '، ' + (H < 4 ? 'رات ' : H < 12 ? 'صبح ' : H < 16 ? 'دوپہر ' : H < 19 ? 'شام ' : 'رات ') + ur((H % 12 || 12) + ':' + (m < 10 ? '0' : '') + m)) + '</div>' +
       '<details class="ab-c"><summary>نیا کیا ہے</summary>' + NW.map(function (n) { return '<p class="ab-n"><b>' + dday(n[0] + 'T12:00:00') + '</b><br>' + n[1].join('<br>') + '</p>'; }).join('') + '</details>';
   }
   function openAbout() {
@@ -205,6 +205,7 @@
           return '<div class="ab-g">' + g[0] + '</div>' + g[1].map(function (x) { return '<button class="ab-i" data-abgo="' + x[3] + '">' + ic(x[0]) + '<div><b>' + x[1] + '</b><small>' + x[2] + '</small></div><em aria-hidden="true">‹</em></button>'; }).join('');
         }).join('') + '<p class="hint">اوقات حساب سے نکلتے ہیں، احتیاطاً مقامی جنتری سے ملا لیں۔ مسائل میں کسی عالم سے رہنمائی لیں۔</p><details class="ab-c"><summary>تصاویر کے حوالے</summary>' + CR.map(function (c) { return '<p>' + c + '</p>'; }).join('') + '<p>Photos were cropped and resized.</p></details><div class="credit">Developed by SMAA</div></div>';
       ($('#app') || document.body).appendChild(ab);
+      try { window.Capacitor.Plugins.Upd.api().then(function (v) { var n = $('#abApp', ab); if (n && v.app) { n.lastChild.textContent = ur(v.app); n.style.display = ''; } }).catch(function () { /* older app */ }); } catch (e) { /* browser */ }
       ab.addEventListener('click', function (e) {
         if (e.target.closest('[data-abx]')) { ab.hidden = true; return; }
         if (e.target.closest('[data-abi]')) { openIntro(); return; }

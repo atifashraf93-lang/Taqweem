@@ -10,7 +10,7 @@
   function s(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) { /* storage off */ } }
   function P() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Upd; }
   function W() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView; }
-  var API = 1, SHELL = 4 /* the installed app itself should be at least this new */, known = false, busy = false, hidden = false, err = '', pct = -1, lis = false;
+  var API = 1, SHELL = 5 /* the installed app itself should be at least this new */, known = false, busy = false, hidden = false, err = '', pct = -1, lis = false;
   if (P() && P().api) P().api().then(function (r) { API = r.api || 1; known = true; }).catch(function () { /* old build */ });
   /* the app is up: say so at once. Waiting even a few seconds made short visits look like failed starts, and the app went back to an old version */
   var said = false, okT = 0;
@@ -57,7 +57,7 @@
     var sh = !!u && u.n === BUILD && oldShell();
     if (!u || (u.n <= BUILD && !sh) || hidden) { if (old) old.remove(); return; }
     var otaOk = !sh && u.zip && (u.need || 1) <= API && P() && P().otaApply && W() && W().setServerBasePath;
-    var txt = err ? '⚠️ اپڈیٹ نہیں لگ سکی' : busy ? '⬇ ڈاؤن لوڈ ہو رہی ہے' + (pct >= 0 ? ' ' + pct + '%' : '…') : rd ? 'اپڈیٹ تیار ہے' : sh ? (API < 3 ? 'ایپ کو مضبوط کریں، بار بار بند ہونے کا حل' : 'فون کے بیک بٹن کے لیے ایپ اپڈیٹ کریں') : 'ایپ کا نیا ورژن دستیاب ہے';
+    var txt = err ? '⚠️ اپڈیٹ نہیں لگ سکی' : busy ? '⬇ ڈاؤن لوڈ ہو رہی ہے' + (pct >= 0 ? ' ' + pct + '%' : '…') : rd ? 'اپڈیٹ تیار ہے' : sh ? (API < 3 ? 'ایپ کو مضبوط کریں، بار بار بند ہونے کا حل' : API < 4 ? 'فون کے بیک بٹن کے لیے ایپ اپڈیٹ کریں' : 'ایپ بند ہو تو وجہ بتانے والا نیا حصہ') : 'ایپ کا نیا ورژن دستیاب ہے';
     var btn = busy ? '' : err ? 'دوبارہ' : rd ? 'ابھی لگائیں' : 'اپڈیٹ کریں';
     if (!old) {
       old = document.createElement('div'); old.id = 'smaaupd'; old.setAttribute('role', 'status'); old.dir = 'rtl';
