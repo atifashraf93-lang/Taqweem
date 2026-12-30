@@ -134,12 +134,11 @@ public class MainActivity extends BridgeActivity {
     private final Handler hand = new Handler(Looper.getMainLooper());
     private final Runnable again = new Runnable() { @Override public void run() { if (!isFinishing() && !isDestroyed()) recreate(); } };
 
-    /** Starts again in a new process: after the page's process is gone the rest of an older WebView can crash. In the background it only ends, the next opening is then normal. */
+    /** Starts again in a new process: after the page's process is gone the rest of an older WebView can crash. In the background it only ends, the next opening is then normal.
+     *  At once, not a moment later: in that moment the WebView goes on working with the page that is gone and can crash the app. */
     private void fresh() {
-        hand.post(new Runnable() { @Override public void run() {
-            try { if (shownNow) startActivity(new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); } catch (Throwable t) { /* opens at the next touch */ }
-            android.os.Process.killProcess(android.os.Process.myPid());
-        } });
+        try { if (shownNow) startActivity(new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); } catch (Throwable t) { /* opens at the next touch */ }
+        android.os.Process.killProcess(android.os.Process.myPid());
     }
 
     private void later(long ms) { hand.removeCallbacks(again); hand.postDelayed(again, ms); }
