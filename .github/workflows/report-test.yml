@@ -110,7 +110,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { api: [29, 31, 33, 34, 35], part: [c, f, g, live] } }
+    strategy: { fail-fast: false, matrix: { api: [29, 31, 33, 34, 35], part: [a, b, c, d, e, f] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
