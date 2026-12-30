@@ -57,7 +57,7 @@
     var sh = !!u && u.n === BUILD && oldShell();
     if (!u || (u.n <= BUILD && !sh) || hidden) { if (old) old.remove(); return; }
     var otaOk = !sh && u.zip && (u.need || 1) <= API && P() && P().otaApply && W() && W().setServerBasePath;
-    var txt = err ? '⚠️ اپڈیٹ نہیں لگ سکی' : busy ? '⬇ ڈاؤن لوڈ ہو رہی ہے' + (pct >= 0 ? ' ' + pct + '%' : '…') : rd ? 'اپڈیٹ تیار ہے' : sh ? (API < 3 ? 'ایپ کو مضبوط کریں، بار بار بند ہونے کا حل' : API < 4 ? 'فون کے بیک بٹن کے لیے ایپ اپڈیٹ کریں' : 'ایپ بند ہو تو وجہ بتانے والا نیا حصہ') : 'ایپ کا نیا ورژن دستیاب ہے';
+    var txt = err ? '⚠️ اپڈیٹ نہیں لگ سکی' : busy ? '⬇ ڈاؤن لوڈ ہو رہی ہے' + (pct >= 0 ? ' ' + pct + '%' : '…') : rd ? 'اپڈیٹ تیار ہے' : sh ? (API < 3 ? 'ایپ کو مضبوط کریں، بار بار بند ہونے کا حل' : API < 4 ? 'فون کے بیک بٹن کے لیے ایپ اپڈیٹ کریں' : 'ایپ کے اچانک بند ہونے کا حل، ضرور لگائیں') : 'ایپ کا نیا ورژن دستیاب ہے';
     var btn = busy ? '' : err ? 'دوبارہ' : rd ? 'ابھی لگائیں' : 'اپڈیٹ کریں';
     if (!old) {
       old = document.createElement('div'); old.id = 'smaaupd'; old.setAttribute('role', 'status'); old.dir = 'rtl';
