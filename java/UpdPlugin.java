@@ -29,7 +29,7 @@ import java.util.zip.ZipFile;
 @CapacitorPlugin(name = "Upd")
 public class UpdPlugin extends Plugin {
     /** Bump this whenever the Java side changes in a way the web files depend on. */
-    static final int API = 5;
+    static final int API = 6;
     static final String OTA_PREFS = "smaa.ota";
 
     private Context ctx() { return getContext().getApplicationContext(); }

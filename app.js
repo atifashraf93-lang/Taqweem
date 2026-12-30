@@ -544,10 +544,20 @@
   }
   var REM_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-  function clearReminders(LN) {
+  /* Gives the list to the phone. What is already set and still right is not touched: taking everything back and setting it again at every
+     opening filled up Android's limit of 500 alarms, and then the app closed at every opening. Ids 7000+ belong to daily ayat/hadith and dates. */
+  function putReminders(LN, list, ps) {
     return LN.getPending().then(function (p) {
-      var mine = p.notifications.filter(function (n) { return n.id < 7000; }); /* ids 7000+ belong to daily ayat/hadith and special dates */
-      return mine.length ? LN.cancel({ notifications: mine.map(function (n) { return { id: n.id }; }) }) : null;
+      var keep = {}, was = {};
+      list.forEach(function (n) { keep[n.id] = 1; });
+      var gone = (p.notifications || []).filter(function (n) { was[n.id] = n; return n.id < 7000 && !keep[n.id]; });
+      if (!(ps.alarms >= 2)) { /* older installed app: once a day everything, otherwise only what changed */
+        var today = dkOf(new Date()) + azanOn(), full = store('remfull') !== today;
+        store('remfull', today);
+        if (!full) list = list.filter(function (n) { var o = was[n.id]; return !(o && o.body === n.body && o.schedule && +new Date(o.schedule.at) === +n.schedule.at); });
+      }
+      return (gone.length ? LN.cancel({ notifications: gone.map(function (n) { return { id: n.id }; }) }) : Promise.resolve())
+        .then(function () { return list.length ? LN.schedule({ notifications: list }) : null; });
     });
   }
 
@@ -568,36 +578,45 @@
     if (!m || +m[1] > 23 || +m[2] > 59) return t[k];
     return new Date(date.getFullYear(), date.getMonth(), date.getDate(), +m[1], +m[2], 0);
   }
+  var lastSched = 0, remRun = Promise.resolve();
+  /* one after the other, never two at the same time */
   function scheduleReminders() {
+    lastSched = Date.now();
+    remRun = remRun.then(doReminders, doReminders);
+    return remRun;
+  }
+  function doReminders() {
     var LN = nativeLN();
-    if (!LN || (!store('rem') && !store('fastrem') && !store('chk'))) return Promise.resolve();
-    var now = new Date(), list = [];
-    var pre = +store('prem') || 0;
-    for (var d = 0; store('rem') && d < 14; d++) {
-      var date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
-      var t = dayTimes(date);
-      if (!t) continue;
-      REM_KEYS.forEach(function (k, i) {
-        var at = remAt(k, t, date);
-        if (at > now) {
-          list.push({ id: d * 10 + i + 1, title: 'نماز کا وقت', body: 'اب ' + prayerLabel(k, t[k]) + ' کا وقت ہے', channelId: azanOn() ? 'azan' : 'prayer', schedule: { at: at, allowWhileIdle: true } });
-        }
-        /* optional heads-up a few minutes before the adhan (ids 3000+) */
-        var pat = pre ? new Date(at.getTime() - pre * 60000) : null;
-        if (pat && pat > now) list.push({ id: 3000 + d * 10 + i, title: prayerLabel(k, t[k]) + ' کی تیاری', body: ur(pre) + ' منٹ بعد ' + prayerLabel(k, t[k]) + ' کا وقت ہو جائے گا، وضو کر لیں', channelId: 'prayer', schedule: { at: pat, allowWhileIdle: true } });
-      });
-    }
-    if (store('fastrem')) list = list.concat(fastReminderList());
-    if (store('chk')) list = list.concat(chkList());
-    return ensureChannels(LN).then(function () { return clearReminders(LN); })
-      .then(function () { return list.length ? LN.schedule({ notifications: list }) : null; })
-      .catch(function () { /* reminders unavailable */ });
+    if (!LN) return Promise.resolve();
+    return powerState().then(function (ps) {
+      var many = ps.alarms >= 2, days = many ? 30 : 6; /* the new app keeps only the nearest ones at Android, so a whole month can be written down */
+      var now = new Date(), list = [], pre = +store('prem') || 0;
+      for (var d = 0; store('rem') && d < days; d++) {
+        var date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d);
+        var t = dayTimes(date);
+        if (!t) continue;
+        var slot = Core.dayNumOf(date.getFullYear(), date.getMonth() + 1, date.getDate()) % 30; /* a day keeps its numbers, so its alarms can stay */
+        REM_KEYS.forEach(function (k, i) {
+          var at = remAt(k, t, date);
+          if (at > now) {
+            list.push({ id: slot * 10 + i + 1, title: 'نماز کا وقت', body: 'اب ' + prayerLabel(k, t[k]) + ' کا وقت ہے', channelId: azanOn() ? 'azan' : 'prayer', schedule: { at: at, allowWhileIdle: true } });
+          }
+          /* optional heads-up a few minutes before the adhan (ids 3000+) */
+          var pat = pre ? new Date(at.getTime() - pre * 60000) : null;
+          if (pat && pat > now) list.push({ id: 3000 + slot * 10 + i, title: prayerLabel(k, t[k]) + ' کی تیاری', body: ur(pre) + ' منٹ بعد ' + prayerLabel(k, t[k]) + ' کا وقت ہو جائے گا، وضو کر لیں', channelId: 'prayer', schedule: { at: pat, allowWhileIdle: true } });
+        });
+      }
+      if (store('fastrem')) list = list.concat(fastReminderList());
+      if (store('chk')) list = list.concat(chkList());
+      return ensureChannels(LN).then(function () { return putReminders(LN, list, ps); });
+    }).then(powerState).then(function (ps) {
+      if (ps.full) toast('فون نے الارم لگانے سے روک دیا ہے۔ فون کو ایک بار بند کر کے دوبارہ چلائیں، پھر تقویم کھولیں');
+    }).catch(function () { /* reminders unavailable */ });
   }
 
-  var lastSched = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible' || Date.now() - lastSched < 20 * 60000) return;
-    lastSched = Date.now(); scheduleReminders();
+    scheduleReminders();
   });
 
   function setupReminders() {
@@ -1380,7 +1399,7 @@
       var f = fastFor(tn + d + 1);
       if (!f || f.kind === 'forbidden' || f.kind === 'ramadan') continue;
       var at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 21, 0, 0);
-      if (at > now) list.push({ id: 1000 + d, title: 'کل روزہ', body: f.text, channelId: 'prayer', schedule: { at: at, allowWhileIdle: true } });
+      if (at > now) list.push({ id: 1000 + (tn + d) % 14, title: 'کل روزہ', body: f.text, channelId: 'prayer', schedule: { at: at, allowWhileIdle: true } });
     }
     return list;
   }

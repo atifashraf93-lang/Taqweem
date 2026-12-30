@@ -51,6 +51,9 @@ public class WidgetPlugin extends Plugin {
         } catch (Throwable t) { /* report as allowed */ }
         r.put("battery", free);
         r.put("exact", exact);
+        /* 2 = the app itself keeps within Android's limit of alarms (native/Alarms.java); full = Android still refuses */
+        r.put("alarms", 2);
+        r.put("full", ctx.getSharedPreferences("smaa.alarms", Context.MODE_PRIVATE).getBoolean("full", false));
         r.put("maker", android.os.Build.MANUFACTURER);
         call.resolve(r);
     }

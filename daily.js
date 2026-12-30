@@ -278,15 +278,23 @@
     if (!LN.createChannel) return Promise.resolve();
     return LN.createChannel({ id: 'daily', name: 'روزانہ آیت و حدیث', description: 'روزانہ مقررہ وقت پر آیت یا حدیث', importance: 4, vibration: true, visibility: 1 }).catch(function () { /* ignore */ });
   }
-  function scheduleDaily() {
+  var lastDaily = 0;
+  function scheduleDaily(force) {
+    if (force === true) lastDaily = 0;
     var LN = nativeLN();
     if (!LN) return Promise.resolve();
     var on = !!store('dnote');
-    return LN.getPending().then(function (p) {
-      var old = (p.notifications || []).filter(function (n) { return n.id >= 7000 && n.id < 8000; });
-      return old.length ? LN.cancel({ notifications: old.map(function (n) { return { id: n.id }; }) }) : null;
-    }).then(function () {
-      if (!on) return null;
+    var clear = function (list) { /* takes back only what is no longer wanted */
+      return LN.getPending().then(function (p) {
+        var keep = {}; list.forEach(function (n) { keep[n.id] = 1; });
+        var old = (p.notifications || []).filter(function (n) { return n.id >= 7000 && n.id < 8000 && !keep[n.id]; });
+        return old.length ? LN.cancel({ notifications: old.map(function (n) { return { id: n.id }; }) }) : null;
+      });
+    };
+    if (on && Date.now() - lastDaily < 20 * 60000) return Promise.resolve();
+    lastDaily = on ? Date.now() : 0;
+    return Promise.resolve().then(function () {
+      if (!on) return clear([]);
       var tp = timeParts(), now = new Date(), jobs = [];
       for (var d = 0; d < 14; d++) {
         (function (d) {
@@ -295,13 +303,13 @@
           jobs.push(itemFor(kindFor(date), date).then(function (it) {
             if (!it) return null;
             var short = it.ur.length > 150 ? it.ur.slice(0, 147) + '…' : it.ur;
-            return { id: 7000 + d, title: it.label, body: short + ' — ' + it.ref, largeBody: it.ar + '\n\n' + it.ur + '\n\n— ' + it.ref, summaryText: 'تقویم', channelId: 'daily', extra: { daily: it.kind }, schedule: { at: date, allowWhileIdle: true } };
+            return { id: 7000 + Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5) % 14, title: it.label, body: short + ' — ' + it.ref, largeBody: it.ar + '\n\n' + it.ur + '\n\n— ' + it.ref, summaryText: 'تقویم', channelId: 'daily', extra: { daily: it.kind }, schedule: { at: date, allowWhileIdle: true } };
           }));
         })(d);
       }
       return Promise.all(jobs).then(function (list) {
         list = list.filter(Boolean);
-        return ensureChannel(LN).then(function () { return list.length ? LN.schedule({ notifications: list }) : null; });
+        return ensureChannel(LN).then(function () { return clear(list); }).then(function () { return list.length ? LN.schedule({ notifications: list }) : null; });
       });
     }).catch(function () { /* notifications unavailable */ });
   }
@@ -326,7 +334,7 @@
     }
     paint();
     $('#dpopBtn').addEventListener('click', function () { store('dpop', store('dpop') === false); paint(); });
-    $('#dModeRow').addEventListener('click', function (e) { var b = e.target.closest('[data-dm]'); if (!b) return; store('dmode', b.dataset.dm); paint(); scheduleDaily(); });
+    $('#dModeRow').addEventListener('click', function (e) { var b = e.target.closest('[data-dm]'); if (!b) return; store('dmode', b.dataset.dm); paint(); scheduleDaily(true); });
     $('#dNow').addEventListener('click', function () { showPop(); });
     $('#dPostNow').addEventListener('click', function () { itemFor(kindFor()).then(function (it) { if (it) openPost(it); }); });
     if (native) {
@@ -334,11 +342,11 @@
       $('#dnoteBtn').addEventListener('click', function () {
         if (store('dnote')) { store('dnote', false); paint(); scheduleDaily(); toast('روزانہ نوٹیفکیشن بند'); return; }
         LN.requestPermissions().then(function (r) {
-          if (r && r.display === 'granted') { store('dnote', true); paint(); scheduleDaily(); toast('روزانہ ' + $('#dTime').value + ' بجے آیت یا حدیث آئے گی'); }
+          if (r && r.display === 'granted') { store('dnote', true); paint(); scheduleDaily(true); toast('روزانہ ' + $('#dTime').value + ' بجے آیت یا حدیث آئے گی'); }
           else toast('نوٹیفکیشن کی اجازت نہیں ملی');
         }).catch(function () { toast('نوٹیفکیشن چالو نہیں ہو سکے'); });
       });
-      $('#dTime').addEventListener('change', function () { if (this.value) { store('dtime', this.value); scheduleDaily(); toast('وقت محفوظ: ' + this.value); } });
+      $('#dTime').addEventListener('change', function () { if (this.value) { store('dtime', this.value); scheduleDaily(true); toast('وقت محفوظ: ' + this.value); } });
     }
   }
 

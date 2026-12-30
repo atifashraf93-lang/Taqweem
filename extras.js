@@ -168,10 +168,7 @@
   }
   function scheduleDates() {
     var LN = nativeLN(); if (!LN) return Promise.resolve();
-    return LN.getPending().then(function (p) {
-      var old = (p.notifications || []).filter(function (n) { return n.id >= 8000 && n.id < 9000; });
-      return old.length ? LN.cancel({ notifications: old.map(function (n) { return { id: n.id }; }) }) : null;
-    }).then(function () {
+    return Promise.resolve().then(function () {
       var list = [], tn = todayNum(), t = now();
       (store('sdates') || []).forEach(function (s, i) {
         var n = nextOcc(s.m, s.d); if (n == null) return;
@@ -179,7 +176,11 @@
         if (at <= t) return;
         list.push({ id: 8000 + i, title: 'آج کی خاص تاریخ', body: s.t + ' (' + ur(s.d) + ' ' + HM[s.m - 1] + ')', channelId: 'prayer', schedule: { at: at, allowWhileIdle: true } });
       });
-      return list.length ? LN.schedule({ notifications: list }) : null;
+      return LN.getPending().then(function (p) {
+        var keep = {}; list.forEach(function (n) { keep[n.id] = 1; });
+        var old = (p.notifications || []).filter(function (n) { return n.id >= 8000 && n.id < 9000 && !keep[n.id]; });
+        return old.length ? LN.cancel({ notifications: old.map(function (n) { return { id: n.id }; }) }) : null;
+      }).then(function () { return list.length ? LN.schedule({ notifications: list }) : null; });
     }).catch(function () { /* ignore */ });
   }
   function buildDates() {
