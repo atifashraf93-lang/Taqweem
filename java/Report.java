@@ -84,8 +84,8 @@ final class Report {
         looked = true;
         try {
             SharedPreferences p = prefs(c);
-            long seen = p.getLong("seen", -1), now = System.currentTimeMillis(), openedAt = p.getLong("at", 0);
-            int openedPid = p.getInt("pid", 0);
+            long seen = p.getLong("seen", -1), now = System.currentTimeMillis();
+            String opens = p.getString("opens", "");
             /* first opening with this version: older troubles are not news */
             if (seen < 0) seen = now - 3 * 86400000L;
             String java = null;
@@ -97,16 +97,44 @@ final class Report {
                 if (s.length == 4) { javaAt = Long.parseLong(s[0]); javaPid = Integer.parseInt(s[1]); java = "thread " + s[2] + "\n" + s[3]; }
             }
             String out = null;
-            if (Build.VERSION.SDK_INT >= 30) out = Exits.look(c, seen, openedAt, openedPid, java, javaPid);
-            if (out == null && java != null && javaAt > seen && javaPid == openedPid && javaAt - openedAt < SOON) out = "JAVA ERROR " + day(javaAt) + "\n" + java;
-            /* "seen" goes in before the report is shown, so a report can never keep the app from opening */
-            p.edit().putLong("seen", now).putLong("at", now).putInt("pid", Process.myPid()).commit();
-            if (out != null) text = head(c) + "\n" + out;
+            newest = Math.max(seen, javaAt);
+            if (Build.VERSION.SDK_INT >= 30) out = Exits.look(c, seen, opens, java, javaPid);
+            if (Build.VERSION.SDK_INT < 30 && java != null && javaAt > seen && soon(opens, javaPid, javaAt) >= 0) out = "JAVA ERROR " + day(javaAt) + "\n" + java;
+            /* "seen" goes in before the report is shown, so a report can never keep the app from opening.
+               It is the newest closing that was read, not the time now: Android can write a crash down a few seconds late, and that one is told next time */
+            p.edit().putLong("seen", newest).commit();
+            if (out != null) { String g = p.getString("gone", ""); text = head(c) + "\n" + out + (g.isEmpty() ? "" : "\nPage opened again:\n" + g + "\n"); }
         } catch (Throwable t) { text = null; }
     }
 
+    private static long newest = 0;
+
+    private static String add(String list, String x, int max) {
+        String[] l = list.isEmpty() ? new String[0] : list.split("\n");
+        StringBuilder b = new StringBuilder(x);
+        for (int i = 0; i < l.length && i < max - 1; i++) b.append("\n").append(l[i]);
+        return b.toString();
+    }
+
+    /** Notes the last openings (process number and time). */
     static void opened(Context c) {
-        try { prefs(c).edit().putLong("at", System.currentTimeMillis()).putInt("pid", Process.myPid()).commit(); } catch (Throwable t) { /* ignore */ }
+        try { SharedPreferences p = prefs(c); p.edit().putString("opens", add(p.getString("opens", ""), Process.myPid() + " " + System.currentTimeMillis(), 8)).commit(); } catch (Throwable t) { /* ignore */ }
+    }
+
+    /** The page's own process ended and the app opened it again by itself: only a note for a later report. */
+    static void pageGone(Context c, boolean crashed) {
+        try { SharedPreferences p = prefs(c); p.edit().putString("gone", add(p.getString("gone", ""), day(System.currentTimeMillis()) + (crashed ? " page crashed" : " page closed by Android"), 6)).commit(); } catch (Throwable t) { /* ignore */ }
+    }
+
+    /** Milliseconds between the last opening in this process and the time given; -1 when it was not soon after an opening. */
+    private static long soon(String opens, int pid, long at) {
+        for (String o : opens.split("\n")) {
+            String[] x = o.split(" ");
+            if (x.length != 2 || Integer.parseInt(x[0]) != pid) continue;
+            long d = at - Long.parseLong(x[1]);
+            if (d >= 0 && d < SOON) return d;
+        }
+        return -1;
     }
 
     private static String head(Context c) {
@@ -148,16 +176,18 @@ final class Report {
             return r == ApplicationExitInfo.REASON_CRASH || r == ApplicationExitInfo.REASON_CRASH_NATIVE || r == ApplicationExitInfo.REASON_ANR || r == ApplicationExitInfo.REASON_INITIALIZATION_FAILURE;
         }
 
-        static String look(Context c, long seen, long openedAt, int openedPid, String java, int javaPid) {
+        static String look(Context c, long seen, String opens, String java, int javaPid) {
             ActivityManager m = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
             List<ApplicationExitInfo> l = m.getHistoricalProcessExitReasons(c.getPackageName(), 0, 10);
             ApplicationExitInfo hit = null;
+            long after = -1;
             StringBuilder all = new StringBuilder("\nLast closings:\n");
             for (ApplicationExitInfo e : l) {
                 if (!c.getPackageName().equals(e.getProcessName())) continue;
                 /* without a note of the opening (first time with this version) every recent crash counts */
-                boolean soon = openedAt == 0 || (e.getPid() == openedPid && e.getTimestamp() - openedAt < SOON);
-                if (hit == null && bad(e.getReason()) && e.getTimestamp() > seen && soon) hit = e;
+                long d = opens.isEmpty() ? 0 : soon(opens, e.getPid(), e.getTimestamp());
+                if (hit == null && bad(e.getReason()) && e.getTimestamp() > seen && d >= 0) { hit = e; after = d; }
+                newest = Math.max(newest, e.getTimestamp());
                 all.append(day(e.getTimestamp())).append(" ").append(name(e.getReason())).append(" ").append(e.getStatus()).append(e.getDescription() == null ? "" : " " + e.getDescription()).append("\n");
             }
             if (hit == null) return null;
@@ -169,7 +199,7 @@ final class Report {
                     if (in != null) more = hit.getReason() == ApplicationExitInfo.REASON_ANR ? mainThread(read(in, 2000000)) : words(read(in, 400000));
                 } catch (Throwable t) { more = "trace: " + t; }
             }
-            return name(hit.getReason()) + " " + day(hit.getTimestamp()) + (openedAt > 0 ? ", " + Math.max(0, hit.getTimestamp() - openedAt) + " ms after opening" : "") + "\n" + more + all;
+            return name(hit.getReason()) + " " + day(hit.getTimestamp()) + (after > 0 ? ", " + after + " ms after opening" : "") + "\n" + more + all;
         }
 
         static String mainThread(String s) {

@@ -120,6 +120,7 @@ public class MainActivity extends BridgeActivity {
                 long now = android.os.SystemClock.elapsedRealtime();
                 if (now - goneAt > 60000) gone = 0;
                 goneAt = now;
+                Report.pageGone(MainActivity.this, detail != null && detail.didCrash());
                 if (++gone > 4) return false;
                 fresh();
                 return true;
