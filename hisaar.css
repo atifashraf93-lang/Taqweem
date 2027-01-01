@@ -1,0 +1,49 @@
+/* Taqweem: the 5 minute hisaar */
+#hsCard { margin-top: 12px; border: 1px solid var(--accent); border-radius: 18px; background: var(--surface); overflow: hidden; }
+#hsCard button { background: none; border: 0; }
+.hsgo { display: flex; align-items: center; width: 100%; min-height: 78px; padding: 8px 14px; text-align: start; }
+.hsgo i, .hsset i { flex: none; margin-inline-end: 12px; color: var(--accent); font-style: normal; line-height: 0; }
+.hsgo span, .hsset span { flex: 1; min-width: 0; }
+.hsgo b, .hsset b { display: block; font-size: 18px; line-height: 2; }
+.hsgo small { display: block; font-size: 13px; line-height: 2; color: var(--muted); }
+.hsgo u { flex: none; display: flex; align-items: center; margin-inline-start: 8px; padding: 2px 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; line-height: 2.2; text-decoration: none; }
+.hsft { display: flex; justify-content: space-between; align-items: center; padding: 0 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+#hsCard .hsft button { min-height: 44px; padding: 0 4px; color: var(--accent); font-size: 13px; line-height: 2; }
+#hisaar { z-index: 27; }
+#hisaar .hl { overflow-x: hidden; }
+#hisaar h1 { flex: none; margin: 0; font-size: 22px; line-height: 2; }
+.hssub { margin: 0 0 8px; font-size: 14px; line-height: 2; color: var(--muted); }
+.hsset { display: flex; align-items: center; width: 100%; min-height: 100px; margin-bottom: 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); text-align: start; }
+.hsset.now { border-color: var(--accent); }
+.hsset em { display: block; font-style: normal; font-size: 13px; line-height: 1.9; color: var(--muted); }
+.hsset small { font-size: 12px; line-height: 1.9; color: var(--ok); }
+.hsset u { flex: none; margin-inline-start: 8px; color: var(--accent); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.hsbar { display: flex; margin: 6px 0; }
+.hsbar i { flex: 1; height: 6px; margin: 0 3px; border-radius: 4px; background: var(--line); }
+.hsbar i.on { background: var(--accent); }
+.hsar { padding: 10px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); font-family: var(--arabic); font-size: 24px; line-height: 2.15; text-align: center; direction: rtl; }
+.hsar.big { font-size: 29px; }
+.hsbis { display: block; font-size: .8em; color: var(--accent); }
+.hsur { margin: 10px 4px 0; font-size: 16px; line-height: 2.2; }
+.hssrc { margin: 6px 4px 10px; font-size: 13px; line-height: 2; color: var(--accent); }
+.hscnt { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 164px; height: 164px; margin: 4px auto 14px; border: 7px solid var(--accent); border-radius: 50%; background: var(--surface); touch-action: manipulation; }
+.hscnt em { font-style: normal; font-family: var(--arabic); font-size: 19px; line-height: 1.6; }
+.hscnt b { font-size: 32px; line-height: 1.4; }
+.hscnt small { font-size: 12px; line-height: 2; color: var(--muted); }
+.hscnt:active { transform: scale(.97); }
+#hsF { flex: none; padding: 8px 0 12px; }
+@supports (top: max(1px, 2px)) { #hsF { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); } }
+#hsF:empty { display: none; }
+.hsbt { display: flex; margin: 0 -4px; }
+.hsbt button { flex: 1; min-height: 52px; margin: 0 4px; padding: 0 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: 14px; line-height: 2; }
+.hsbt button[aria-pressed="true"], .hsall[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.hsbt .go { flex: 1.7; border: 0; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 700; }
+.hsall { display: block; width: 100%; min-height: 46px; margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; background: none; font-size: 14px; line-height: 2; }
+.hsend { padding: 50px 10px; text-align: center; }
+.hsend > i { display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; border-radius: 50%; background: var(--ok); color: var(--bg-deep); }
+.hsend > b { display: block; margin-top: 8px; font-size: 28px; line-height: 2.1; }
+.hsend p { margin: 0 0 20px; font-size: 16px; line-height: 2.1; color: var(--muted); }
+.hswk { display: flex; align-items: center; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.hswk span { flex: 1; text-align: start; }
+.hswk i { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-inline-start: 6px; border: 1px solid var(--line); border-radius: 50%; }
+.hswk .on { background: var(--ok); border-color: var(--ok); color: var(--bg-deep); }

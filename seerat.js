@@ -56,7 +56,7 @@
       html += '<button class="scard" data-si="' + i + '"><span class="sav">' + esc(initial(x.n)) + '</span><span class="sbd"><b>' + esc(x.n) + '</b><small>' + esc(x.t) + '</small></span><span class="sgo">‹</span></button>';
     });
     if (st.tab === 'sahaba' && st.f === 'all' && !st.q.trim()) html = '<details class="sec" id="sFazl"><summary>صحابہ کی فضیلت: قرآن میں</summary><div class="body" id="sFazlB">…</div></details>' + html;
-    var note = '<p class="hnote">' + (st.tab === 'anbiya' ? 'قرآن میں نام کے ساتھ مذکور ۲۵ انبیاء۔ ' : 'مشہور شخصیات کا انتخاب۔ فہرست آئندہ بڑھائی جائے گی۔ ') + 'مختصر خلاصہ ہے؛ مکمل تفصیل کے لیے مستند کتب اور اہلِ علم سے رجوع کریں۔</p>';
+    var note = '<p class="hnote">' + (st.tab === 'anbiya' ? 'قرآن میں نام کے ساتھ مذکور 25 انبیاء۔ ' : 'مشہور شخصیات کا انتخاب۔ فہرست آئندہ بڑھائی جائے گی۔ ') + 'مختصر خلاصہ ہے؛ مکمل تفصیل کے لیے مستند کتب اور اہلِ علم سے رجوع کریں۔</p>';
     $('#sList').innerHTML = (html || '<div class="empty">کوئی نام نہیں ملا۔</div>') + note;
     if ($('#sFazl')) $('#sFazl').addEventListener('toggle', fazl, { once: true });
   }

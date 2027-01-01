@@ -11,7 +11,7 @@
   }
   function obj(k) { var o = store(k); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function ur(n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+  function ur(n) { return String(n); }
   function num(s) { return parseInt(String(s).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10); }
   function norm(s) {
     return String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200c-\u200f]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىیئ]/g, 'ي').replace(/ؤ/g, 'و').replace(/[ۃہھة]/g, 'ه').replace(/ک/g, 'ك').replace(/\s+/g, ' ').trim();
@@ -102,7 +102,7 @@
   function vList(c) {
     var b = book(c.b), last = obj('klast')[b.id];
     $('#kT').innerHTML = esc(b.t) + ' <small>' + esc(b.a) + '</small>';
-    $('#kBar').innerHTML = '<form class="kform" data-f="num"><input id="kNum" inputmode="numeric" autocomplete="off" placeholder="حدیث نمبر (۱ تا ' + ur(b.max) + ')" aria-label="حدیث نمبر"><button class="kbtn">کھولیں</button></form>';
+    $('#kBar').innerHTML = '<form class="kform" data-f="num"><input id="kNum" inputmode="numeric" autocomplete="off" placeholder="حدیث نمبر (1 تا ' + ur(b.max) + ')" aria-label="حدیث نمبر"><button class="kbtn">کھولیں</button></form>';
     $('#kL').innerHTML = '<div class="krow">' + (last && chap(b, last.s) ? '<button class="kbtn on" data-k="last">جہاں چھوڑا تھا: حدیث ' + ur(last.n) + '</button>' : '') + '<button class="kbtn" data-k="find">کتاب میں تلاش</button><button class="kbtn" data-k="save" id="kSave">پوری کتاب فون میں رکھیں</button></div>' +
       b.ch.map(function (h, i) {
         return '<button class="kch" data-ch="' + h[0] + '"><span class="kn">' + ur(i + 1) + '</span><span class="kc"><b>' + esc(h[1]) + '</b><small>' + ur(h[2]) + ' احادیث' + (h[3] === 0 ? '، صرف عربی' : h[3] < h[2] * 0.9 ? '، ' + ur(h[3]) + ' کا ترجمہ' : '') + '</small></span><i class="kok" hidden>✓</i></button>';

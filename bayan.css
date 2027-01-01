@@ -7,6 +7,7 @@
 #bayan .hl { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 28px; }
 #bayan .search { margin: 4px 0 0; }
 .bytop { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 10px; }
+.bytop em { display: block; font-style: normal; font-size: 12px; font-weight: 400; line-height: 1.9; color: var(--muted); }
 .bytop button { display: flex; justify-content: space-between; align-items: center; min-height: 62px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: start; font-size: 16px; font-weight: 600; line-height: 2; }
 .bytop small, .byn { font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .bycard { display: block; width: 100%; padding: 0; margin: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; text-align: start; }
@@ -42,3 +43,7 @@
 .bywide #byV { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; margin: 0; background: #000; overflow: hidden; }
 .bywide #byX { display: flex; align-items: center; justify-content: center; position: absolute; top: 4px; left: 4px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: #fff; }
 @supports (top: max(1px, 2px)) { .bywide #byX { top: max(4px, env(safe-area-inset-top, 0px)); } }
+.bytx .bywhat, .bywhat { display: block; margin: 4px 0 0; font-size: 15px; line-height: 2.1; color: var(--text); }
+.bywhat em { display: block; font-style: normal; font-size: 13px; line-height: 2; color: var(--accent); }
+.bykind { display: inline-block; margin: 6px 0 4px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; line-height: 2; color: var(--muted); }
+.bynew { display: inline-block; margin-inline-start: 4px; padding: 0 7px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700; line-height: 1.9; text-decoration: none; }

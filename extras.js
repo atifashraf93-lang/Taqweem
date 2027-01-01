@@ -49,7 +49,7 @@
     for (i = 0; i < 5; i++) if (mask & (1 << i)) c++;
     var streak = Core.computeStreak(trk, n.getFullYear(), n.getMonth() + 1, n.getDate());
     var pills = PN.map(function (p, k) { return '<span class="' + ((mask & (1 << k)) ? 'on' : '') + '">' + p + '</span>'; }).join('');
-    $('#hPray').innerHTML = '<div class="xr"><div class="xring" style="--p:' + (c * 20) + '"><i>' + ur(c) + '/۵</i></div><div class="xt"><b>آج کی نمازیں</b><small>' +
+    $('#hPray').innerHTML = '<div class="xr"><div class="xring" style="--p:' + (c * 20) + '"><i>' + ur(c) + '/5</i></div><div class="xt"><b>آج کی نمازیں</b><small>' +
       (streak ? ur(streak) + ' دن سے لگاتار مکمل' : 'ٹریکر میں نشان لگائیں') + '</small></div></div><div class="xpills">' + pills + '</div>';
     var items = [];
     Data.OCCASIONS.forEach(function (o) { var d = nextOcc(o[0], o[1]); if (d != null) items.push({ n: d, name: o[2] }); });
@@ -106,8 +106,8 @@
   }
   function buildRoza() {
     var s = addSection('secRoza', 'روزوں کا ٹریکر', '<p class="sub" id="rzToday"></p><button class="btn" id="rzBtn" aria-pressed="false">آج روزہ رکھا</button>' +
-      '<div class="row2"><span>اس ہجری مہینے میں</span><b id="rzMo">۰</b></div><div class="row2"><span>اس ہجری سال میں</span><b id="rzYr">۰</b></div><div class="row2"><span>کل درج کیے ہوئے</span><b id="rzAll">۰</b></div>' +
-      '<div class="row2"><span>باقی قضا روزے</span><span class="ctl" style="display:flex;align-items:center;gap:8px"><button class="qb" id="rzQm" aria-label="کم">−</button><b id="rzQ">۰</b><button class="qb" id="rzQp" aria-label="زیادہ">+</button></span></div>' +
+      '<div class="row2"><span>اس ہجری مہینے میں</span><b id="rzMo">0</b></div><div class="row2"><span>اس ہجری سال میں</span><b id="rzYr">0</b></div><div class="row2"><span>کل درج کیے ہوئے</span><b id="rzAll">0</b></div>' +
+      '<div class="row2"><span>باقی قضا روزے</span><span class="ctl" style="display:flex;align-items:center;gap:8px"><button class="qb" id="rzQm" aria-label="کم">−</button><b id="rzQ">0</b><button class="qb" id="rzQp" aria-label="زیادہ">+</button></span></div>' +
       '<p class="hint">یہ صرف آپ کا ذاتی ریکارڈ ہے اور فون میں رہتا ہے۔ رمضان، عرفہ، عاشورہ، ایامِ بیض اور پیر جمعرات کی رہنمائی ہجری تاریخ سے خودکار ہے۔</p>');
     if (!s) return;
     $('#rzBtn').addEventListener('click', function () {
@@ -144,11 +144,11 @@
   }
   function buildKhatm() {
     var s = addSection('secKhatm', 'قرآن ختم کا ہدف', '<div class="xbar"><i id="khBar"></i></div><p class="sub" id="khTxt"></p>' +
-      '<div class="row2"><span>آج پڑھے (ہدف)</span><b id="khToday">۰</b></div>' +
-      '<div class="seg" id="khPer"><span>روزانہ:</span><button data-k="1">۱</button><button data-k="2">۲</button><button data-k="4">۴</button><button data-k="10">۱۰</button><button data-k="20">۲۰</button></div>' +
-      '<div class="seg"><span>صفحات:</span><button data-a="1">+۱</button><button data-a="5">+۵</button><button data-a="-1">−۱</button></div>' +
+      '<div class="row2"><span>آج پڑھے (ہدف)</span><b id="khToday">0</b></div>' +
+      '<div class="seg" id="khPer"><span>روزانہ:</span><button data-k="1">1</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="10">10</button><button data-k="20">20</button></div>' +
+      '<div class="seg"><span>صفحات:</span><button data-a="1">+1</button><button data-a="5">+5</button><button data-a="-1">−1</button></div>' +
       '<p class="hint" id="khEst"></p><div class="seg"><span></span><button id="khReset">نئے سرے سے</button></div>' +
-      '<p class="hint">مصحفِ مدنی کے ۶۰۴ صفحات کے حساب سے۔ جتنا پڑھیں اتنے صفحے خود درج کریں۔</p>');
+      '<p class="hint">مصحفِ مدنی کے 604 صفحات کے حساب سے۔ جتنا پڑھیں اتنے صفحے خود درج کریں۔</p>');
     if (!s) return;
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (b) { khAdd(+b.dataset.a); return; }
@@ -188,7 +188,7 @@
     var days = ''; for (var d = 1; d <= 30; d++) days += '<option value="' + d + '">' + ur(d) + '</option>';
     var s = addSection('secDates', 'خاص ہجری تاریخیں', '<div id="sdList"></div><div class="fld"><span>نام (مثلاً: شادی کی سالگرہ)</span><input id="sdName" placeholder="نام لکھیں" maxlength="40"></div>' +
       '<div class="cfgrow"><span>ہجری مہینہ</span><select id="sdM" aria-label="مہینہ">' + opts + '</select></div><div class="cfgrow"><span>دن</span><select id="sdD" aria-label="دن">' + days + '</select></div>' +
-      '<button class="btn" id="sdAdd">شامل کریں</button><p class="hint">ایپ میں اس دن کی گنتی ہوم پر نظر آئے گی، اور فون میں نوٹیفکیشن کی اجازت ہو تو اس دن صبح ۹ بجے یاد دہانی آئے گی۔ ہجری تاریخ ایپ کی ترتیب (تاریخ میں ایڈجسٹمنٹ) کے مطابق نکلتی ہے۔</p>');
+      '<button class="btn" id="sdAdd">شامل کریں</button><p class="hint">ایپ میں اس دن کی گنتی ہوم پر نظر آئے گی، اور فون میں نوٹیفکیشن کی اجازت ہو تو اس دن صبح 9 بجے یاد دہانی آئے گی۔ ہجری تاریخ ایپ کی ترتیب (تاریخ میں ایڈجسٹمنٹ) کے مطابق نکلتی ہے۔</p>');
     if (!s) return;
     s.addEventListener('click', function (e) {
       var b = e.target.closest('[data-del]'); if (!b) return;
@@ -196,7 +196,7 @@
     });
     $('#sdAdd').addEventListener('click', function () {
       var t = $('#sdName').value.trim(); if (!t) { toast('پہلے نام لکھیں'); return; }
-      var l = store('sdates') || []; if (l.length >= 40) { toast('زیادہ سے زیادہ ۴۰ تاریخیں'); return; }
+      var l = store('sdates') || []; if (l.length >= 40) { toast('زیادہ سے زیادہ 40 تاریخیں'); return; }
       l.push({ t: t, m: +$('#sdM').value, d: +$('#sdD').value }); store('sdates', l); $('#sdName').value = ''; paintDates();
       var LN = nativeLN();
       if (LN) LN.requestPermissions().then(function () { return scheduleDates(); }).catch(function () { /* ignore */ });

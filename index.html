@@ -454,7 +454,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 <link rel="stylesheet" href="extras.css">
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="ramadan.css">
-<link rel="stylesheet" href="kutub.css"><link rel="stylesheet" href="bayan.css">
+<link rel="stylesheet" href="kutub.css"><link rel="stylesheet" href="bayan.css"><link rel="stylesheet" href="hisaar.css">
 </head>
 <body>
 <script>
@@ -635,7 +635,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <span>نوٹیفکیشن کے اپنے اوقات:</span>
     <button id="remTimeBtn" aria-pressed="false">مقرر کریں</button>
   </div>
-  <p class="hint" id="pNote">طریقہ: جامعہ علومِ اسلامیہ کراچی (فجر و عشاء ۱۸°)۔ اوقات حساب سے نکلتے ہیں، احتیاطاً مقامی جنتری سے ملا لیں۔</p>
+  <p class="hint" id="pNote">طریقہ: جامعہ علومِ اسلامیہ کراچی (فجر و عشاء 18°)۔ اوقات حساب سے نکلتے ہیں، احتیاطاً مقامی جنتری سے ملا لیں۔</p>
 </section>
 
 <section id="tab-cal" class="tab" aria-labelledby="h-cal" hidden>
@@ -677,10 +677,10 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <div class="seg" id="tasPhrase" style="flex-wrap:wrap;justify-content:center"></div>
     <div class="tar" id="tasAr"></div>
     <div class="tmean" id="tasUr"></div>
-    <div class="cnt" id="tasCnt">۰</div>
+    <div class="cnt" id="tasCnt">0</div>
     <button class="big" id="tasTap" aria-label="گنتی بڑھائیں">گنیں</button>
     <div class="seg" style="justify-content:center"><span>ہدف:</span>
-      <button data-t="33" aria-pressed="true">۳۳</button><button data-t="99" aria-pressed="false">۹۹</button><button data-t="100" aria-pressed="false">۱۰۰</button>
+      <button data-t="33" aria-pressed="true">33</button><button data-t="99" aria-pressed="false">99</button><button data-t="100" aria-pressed="false">100</button>
     </div>
     <div class="trow"><button id="tasListen">▶ آواز سنیں</button><button id="tasVoice" aria-pressed="true">ہر گنتی پر آواز</button><button id="tasReset">صفر کریں</button></div>
   </div></details>
@@ -689,11 +689,11 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <p class="sub">آج کی ادا کی ہوئی نمازیں چنیں</p>
     <div class="trk" id="trkBtns"></div>
     <div class="wkbars" id="trkWeek" aria-hidden="true"></div>
-    <div class="row2"><span>اس ہفتے کی نمازیں</span><b id="trkWk">۰</b></div>
-    <div class="row2"><span>لگاتار مکمل دن</span><b id="trkStreak">۰</b></div>
+    <div class="row2"><span>اس ہفتے کی نمازیں</span><b id="trkWk">0</b></div>
+    <div class="row2"><span>لگاتار مکمل دن</span><b id="trkStreak">0</b></div>
     <div class="row2"><span>باقی قضا نمازیں</span>
       <span class="ctl" style="display:flex;align-items:center;gap:8px">
-        <button class="round" id="qazaMinus" aria-label="کم کریں">−</button><b id="qazaVal" style="min-width:48px;text-align:center">۰</b><button class="round" id="qazaPlus" aria-label="زیادہ کریں">+</button>
+        <button class="round" id="qazaMinus" aria-label="کم کریں">−</button><b id="qazaVal" style="min-width:48px;text-align:center">0</b><button class="round" id="qazaPlus" aria-label="زیادہ کریں">+</button>
       </span></div>
     <p class="hint">قضا پڑھتے جائیں اور ایک ایک کم کرتے جائیں۔ یہ ریکارڈ صرف آپ کے فون میں رہتا ہے۔</p>
   </div></details>
@@ -707,12 +707,12 @@ html[data-zoom="2"] #app { zoom: 1.22; }
     <div class="fld"><span>آج سونے کا ریٹ فی گرام</span><input id="zGP" inputmode="decimal" placeholder="0"></div>
     <div class="fld"><span>آج چاندی کا ریٹ فی گرام</span><input id="zSP" inputmode="decimal" placeholder="0"></div>
     <div class="zres" id="zRes">ریٹ اور رقوم درج کریں۔</div>
-    <p class="hint">نصاب ساڑھے باون تولہ چاندی (۶۱۲.۳۶ گرام) کے برابر مال ہے، شرح ۲.۵٪۔ ریٹ آپ خود لکھیں گے۔ حتمی مسئلہ کسی عالم سے پوچھ لیں۔</p>
+    <p class="hint">نصاب ساڑھے باون تولہ چاندی (612.36 گرام) کے برابر مال ہے، شرح 2.5٪۔ ریٹ آپ خود لکھیں گے۔ حتمی مسئلہ کسی عالم سے پوچھ لیں۔</p>
   </div></details>
 
   <details class="sec" id="secChk"><summary>نماز کی تصدیق (کیا نماز پڑھ لی؟)</summary><div class="body">
     <div class="seg" id="chkRow" hidden><span>وقت ختم ہونے سے پہلے یاد دہانی:</span><button id="chkBtn" aria-pressed="false">بند</button></div>
-    <div class="cfgrow"><span>وقت ختم ہونے سے کتنی دیر پہلے</span><select id="chkMin" aria-label="منٹ"><option value="15">۱۵ منٹ</option><option value="20">۲۰ منٹ</option><option value="30">۳۰ منٹ</option><option value="45">۴۵ منٹ</option><option value="60">۶۰ منٹ</option></select></div>
+    <div class="cfgrow"><span>وقت ختم ہونے سے کتنی دیر پہلے</span><select id="chkMin" aria-label="منٹ"><option value="15">15 منٹ</option><option value="20">20 منٹ</option><option value="30">30 منٹ</option><option value="45">45 منٹ</option><option value="60">60 منٹ</option></select></div>
     <div class="seg"><span>ہاں کہنے پر نماز کے بعد کے اذکار:</span><button id="chkAdhkar" aria-pressed="true">آن</button></div>
     <p class="hint">فجر کا وقت طلوعِ آفتاب پر، ظہر عصر کے آغاز پر، عصر غروب پر، مغرب عشاء کے آغاز پر اور عشاء آدھی رات پر ختم ہوتا ہے۔ یاد دہانی انہی اوقات سے پہلے آتی ہے۔</p>
   </div></details>
@@ -946,6 +946,7 @@ html[data-zoom="2"] #app { zoom: 1.22; }
 <script src="intro.js"></script>
 <script src="bayan-data.js"></script>
 <script src="bayan.js"></script>
+<script src="hisaar.js"></script>
 <script src="back.js"></script>
 </body>
 </html>

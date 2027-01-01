@@ -103,8 +103,7 @@
     ['الرَّشِيدُ', 'Ar-Rasheed', 'The Guide to the Right Path', 'سیدھی راہ دکھانے والا'],
     ['الصَّبُورُ', 'As-Saboor', 'The Most Patient', 'بڑا صبر کرنے والا']
   ];
-  var DIG = '۰۱۲۳۴۵۶۷۸۹';
-  function ur(n) { return String(n).replace(/\d/g, function (d) { return DIG[+d]; }); }
+  function ur(n) { return String(n); }
   function get() { try { return JSON.parse(localStorage.getItem('taqweem.names') || '{}') || {}; } catch (e) { return {}; } }
   function put(o) { try { localStorage.setItem('taqweem.names', JSON.stringify(o)); } catch (e) { /* ignore */ } }
   function norm(s) {
@@ -125,13 +124,13 @@
     });
     var grid = ov.querySelector('#anGrid');
     ov.querySelector('#anProg').innerHTML = '<i style="width:' + Math.round(done / 99 * 100) + '%"></i>';
-    ov.querySelector('#anCount').textContent = ur(done) + ' / ۹۹ یاد کیے';
+    ov.querySelector('#anCount').textContent = ur(done) + ' / 99 یاد کیے';
     grid.innerHTML = list.length ? list.map(function (x) { return card(x[0], x[1], L[x[1]]); }).join('') : '<div class="empty">کوئی نام نہیں ملا</div>';
     ov.querySelector('#anToday').innerHTML = '<small>آج کا اسم · Name of the day</small><b>' + N[t][0] + '</b><span>' + N[t][1] + ' — ' + N[t][3] + '</span>';
   }
   function detail(i) {
     var n = N[i], L = get(), d = ov.querySelector('#anDetail');
-    d.innerHTML = '<div class="andet"><em>' + ur(i + 1) + ' / ۹۹</em><b>' + n[0] + '</b><i>' + n[1] + '</i><span>' + n[3] + '</span><small>' + n[2] + '</small>' +
+    d.innerHTML = '<div class="andet"><em>' + ur(i + 1) + ' / 99</em><b>' + n[0] + '</b><i>' + n[1] + '</i><span>' + n[3] + '</span><small>' + n[2] + '</small>' +
 
       '<div class="andbtn"><button class="btn' + (L[i] ? ' ghost' : '') + '" data-alearn="' + i + '">' + (L[i] ? '✓ یاد ہے (ہٹائیں)' : 'یاد کر لیا') + '</button>' +
       '<button class="btn ghost" data-anav="' + ((i + 98) % 99) + '">‹ پچھلا</button><button class="btn ghost" data-anav="' + ((i + 1) % 99) + '">اگلا ›</button></div>' +

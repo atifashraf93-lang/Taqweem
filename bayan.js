@@ -2,16 +2,20 @@
 (function () {
   'use strict';
   var T = window.BAYAN_TOPICS || [], S = window.BAYAN_BY || {}, A = [], KEY = 'taqweem.bayan';
-  T.forEach(function (t, k) { t[1].forEach(function (v) { A.push({ id: v[0], d: v[1], t: v[2], s: v[3], k: k }); }); });
+  T.forEach(function (t, k) { t[1].forEach(function (v) { A.push({ id: v[0], d: v[1], t: v[2], s: v[3], n: v[4] || '', k: k }); }); });
   var box, body, head, ttl, view = null, stack = [], who = '', frame = null, web = /^https?:$/.test(location.protocol);
   var BK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   var PL = '<i><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>';
-  function num(n) { return String(n).replace(/\d/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(+c); }); }
+  function num(n) { return String(n); }
   function cnt(n) { return num(n) + '\u2002' + (n === 1 ? 'بیان' : 'بیانات'); }
   function saved() { try { var a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function find(id) { for (var i = 0; i < A.length; i++) if (A[i].id === id) return A[i]; return null; }
   function pic(v) { return '<img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">'; }
-  function card(v) { return '<button class="bycard" data-byv="' + v.id + '"><span class="bypic">' + pic(v) + PL + '<span class="bydur">' + v.d + '</span></span><span class="bytx"><b>' + v.t + '</b><span>' + S[v.s][0] + '</span></span></button>'; }
+  function mins(v) { var p = v.d.split(':').map(Number); return Math.max(1, Math.round(p.length > 2 ? p[0] * 60 + p[1] + p[2] / 60 : p[0] + p[1] / 60)); }
+  function kind(v) { var m = mins(v); return (m < 12 ? 'مختصر' : m < 40 ? 'درمیانہ' : 'تفصیلی') + ' · ' + (m >= 60 ? num(Math.floor(m / 60)) + ' گھنٹہ' + (m % 60 ? ' ' + num(m % 60) + ' منٹ' : '') : num(m) + ' منٹ'); }
+  function what(v) { return v.n ? '<span class="bywhat"><em>اس میں کیا ہے</em>' + v.n + '</span>' : ''; }
+  function isNew(f) { return f && new Date() < new Date((window.BAYAN_NEW || '2000-01-01') + 'T00:00:00') ? ' <u class="bynew">نیا</u>' : ''; }
+  function card(v) { return '<button class="bycard" data-byv="' + v.id + '"><span class="bypic">' + pic(v) + PL + '<span class="bydur">' + v.d + '</span></span><span class="bytx"><b>' + v.t + '</b><span>' + S[v.s][0] + '</span>' + what(v) + '<small class="bykind">' + kind(v) + '</small></span></button>'; }
   function row(v) { return '<button class="byrow" data-byv="' + v.id + '"><span class="bythumb">' + pic(v) + '</span><span class="bym"><b>' + v.t + '</b><span>' + S[v.s][0] + ' · <bdi dir="ltr">' + v.d + '</bdi></span></span></button>'; }
   function mark(k) { return '<span class="' + (S[k][2] ? 'byold' : 'byok') + '">' + S[k][1] + '</span>'; }
   function has(k) { return A.filter(function (v) { return v.s === k; }); }
@@ -29,15 +33,15 @@
   function results() {
     var r = body.querySelector('#byR'), x = (view.q || '').trim().split(/\s+/).filter(Boolean);
     if (!x.length) { r.innerHTML = front(); return; }
-    var L = A.filter(function (v) { var h = v.t + ' ' + S[v.s][0] + ' ' + T[v.k][0]; return x.every(function (w) { return h.indexOf(w) >= 0; }); });
+    var L = A.filter(function (v) { var h = v.t + ' ' + S[v.s][0] + ' ' + T[v.k][0] + ' ' + v.n; return x.every(function (w) { return h.indexOf(w) >= 0; }); });
     r.innerHTML = '<h2>' + (L.length ? cnt(L.length) : 'کوئی بیان نہیں ملا') + '</h2>' + L.map(row).join('');
   }
   function front() {
     var n = new Date(), day = Math.floor((n.getTime() - n.getTimezoneOffset() * 60000) / 864e5), f = saved().filter(find);
     return '<h2>آج کا بیان</h2>' + card(A[day * 7 % A.length]) +
       (f.length ? '<button class="byrow" data-byfav><span class="bym"><b>محفوظ بیانات</b></span><span class="byn">' + cnt(f.length) + '</span></button>' : '') +
-      '<h2>موضوعات</h2><div class="bytop">' + T.map(function (t, i) { return '<button data-byt="' + i + '"><span>' + t[0] + '</span><small>' + num(t[1].length) + '</small></button>'; }).join('') + '</div>' +
-      '<h2>علما</h2>' + Object.keys(S).filter(function (k) { return has(k).length; }).map(function (k) { return '<button class="byrow" data-bys="' + k + '"><span class="bym"><b>' + S[k][0] + '</b>' + mark(k) + '</span><span class="byn">' + cnt(has(k).length) + '</span></button>'; }).join('') +
+      '<h2>موضوعات</h2><div class="bytop">' + T.map(function (t, i) { return '<button data-byt="' + i + '"><span>' + t[0] + isNew(t[3]) + (t[2] ? '<em>' + t[2] + '</em>' : '') + '</span><small>' + num(t[1].length) + '</small></button>'; }).join('') + '</div>' +
+      '<h2>علما</h2>' + Object.keys(S).filter(function (k) { return has(k).length; }).map(function (k) { return '<button class="byrow" data-bys="' + k + '"><span class="bym"><b>' + S[k][0] + isNew(S[k][3]) + '</b>' + mark(k) + '</span><span class="byn">' + cnt(has(k).length) + '</span></button>'; }).join('') +
       '<p class="hnote">بیانات YouTube سے چلتے ہیں، اس لیے انٹرنیٹ ضروری ہے اور YouTube کے اپنے اشتہار آ سکتے ہیں۔ ہر بیان مقرر کی اپنی رائے ہے۔</p>';
   }
   function list(L) { return L.length ? L.map(card).join('') : '<p class="hnote">ابھی کوئی بیان محفوظ نہیں۔</p>'; }
@@ -63,7 +67,7 @@
     var x = find(v.i), on = saved().indexOf(x.id) >= 0, L = A.filter(function (o) { return o.k === x.k && o !== x; });
     ttl.textContent = T[x.k][0];
     body.innerHTML = '<div id="byV"><div class="byfr"></div><button id="byX" aria-label="بند کریں"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-      '<div class="byname">' + x.t + '</div><div>' + S[x.s][0] + '</div><p class="byline">' + mark(x.s) + '</p>' +
+      '<div class="byname">' + x.t + '</div><div>' + S[x.s][0] + '</div><p class="byline">' + mark(x.s) + '</p>' + what(x) +
       '<div class="byacts">' + (web ? '<button data-bybig>بڑی اسکرین</button>' : '') + '<button data-byf="' + x.id + '" aria-pressed="' + on + '">' + (on ? 'محفوظ ہے' : 'محفوظ کریں') + '</button><a href="https://www.youtube.com/watch?v=' + x.id + '" target="_blank" rel="noopener">YouTube پر دیکھیں</a></div>' +
       (L.length ? '<h2>اسی موضوع پر مزید</h2>' + L.map(row).join('') : '');
     load(x);

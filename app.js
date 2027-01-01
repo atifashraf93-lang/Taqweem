@@ -21,7 +21,7 @@
   ];
   function reciter() { var id = store('qari'); for (var i = 0; i < RECITERS.length; i++) if (RECITERS[i][0] === id) return RECITERS[i]; return RECITERS[0]; }
 
-  function ur(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[+d]; }); }
+  function ur(n) { return String(n); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -174,7 +174,7 @@
     compass.bearing = Core.qiblaBearing(l.lat, l.lng);
     $('#qDeg').textContent = ur(Math.round(compass.bearing)) + '°';
     var km = Math.round(Core.distanceKm(l.lat, l.lng) / 10) * 10;
-    $('#qDist').innerHTML = ur(km.toLocaleString('en-US')).replace(/,/g, '٬') + ' <i>کلومیٹر</i>';
+    $('#qDist').innerHTML = ur(km.toLocaleString('en-US')) + ' <i>کلومیٹر</i>';
     $('#kaaba').setAttribute('transform', 'rotate(' + compass.bearing.toFixed(2) + ' 170 170)');
     applyHeading(compass.heading);
   }
@@ -218,7 +218,7 @@
     if (h == null) return;
     var ang = (window.screen && screen.orientation && screen.orientation.angle) || 0;
     h = (h + ang + 360) % 360;
-    if (!compass.has) { compass.has = true; compass.heading = h; $('#qHint').textContent = 'فون کو ہموار رکھیں۔ کمپاس غلط لگے تو فون کو ہوا میں ۸ کی شکل میں گھمائیں۔'; }
+    if (!compass.has) { compass.has = true; compass.heading = h; $('#qHint').textContent = 'فون کو ہموار رکھیں۔ کمپاس غلط لگے تو فون کو ہوا میں 8 کی شکل میں گھمائیں۔'; }
     compass.target = h;
     if (!compass.raf) compass.raf = requestAnimationFrame(frame);
   }
@@ -493,7 +493,7 @@
           keys.map(function (k) { return '<td>' + (r.t ? ur(hhmm(r.t[k])) : '—') + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>' +
       '<button class="btn" data-tshare style="margin-top:12px">📤 جدول شیئر کریں</button>' +
-      '<p class="hint">اوقات ۲۴ گھنٹے کی گھڑی میں ہیں۔ جمعہ کی قطار نمایاں ہے۔</p></div>';
+      '<p class="hint">اوقات 24 گھنٹے کی گھڑی میں ہیں۔ جمعہ کی قطار نمایاں ہے۔</p></div>';
     var tr = $('tr.today', tov), wr = $('.ttwrap', tov); if (tr && wr) setTimeout(function () { wr.scrollTop = Math.max(0, tr.offsetTop - wr.clientHeight / 2); }, 30);
   }
   function shareTimetable() {
@@ -673,7 +673,7 @@
         PRAYERS.filter(function (x) { return REM_KEYS.indexOf(x[0]) >= 0; }).map(function (x) {
           return '<div class="xf" style="display:flex;align-items:center;gap:10px"><label style="flex:1;margin:0">' + x[1] + '</label><input type="time" data-pk="' + x[0] + '" value="' + (p[x[0]] || '') + '" style="width:150px"><button class="ghost" data-pclr="' + x[0] + '" aria-label="خالی کریں" style="min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)">✕</button></div>';
         }).join('') +
-        '<button class="btn ghost" data-ppre style="margin-top:12px">مثال: ظہر ۱:۰۰ · عصر ۴:۳۰ · عشاء ۷:۳۰</button>' +
+        '<button class="btn ghost" data-ppre style="margin-top:12px">مثال: ظہر 1:00 · عصر 4:30 · عشاء 7:30</button>' +
         '<div class="xf" style="display:flex;align-items:center;gap:10px;margin-top:12px"><label style="flex:1;margin:0">اذان سے پہلے یاد دہانی</label><select data-prem style="width:150px">' + [0, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + ((+store('prem') || 0) === m ? ' selected' : '') + '>' + (m ? ur(m) + ' منٹ پہلے' : 'نہیں') + '</option>'; }).join('') + '</select></div>' +
         '<button class="btn" data-psave style="margin-top:10px">محفوظ کریں</button>' +
         '<div id="batWarn" class="dwarn" style="margin-top:14px" hidden></div>' +
@@ -2133,7 +2133,7 @@
     var total = num('zCash') + num('zGoods') + num('zGold') * gp + num('zSilver') * sp - num('zDebt');
     var nisab = 612.36 * sp;
     $('#zRes').innerHTML = 'کل قابلِ زکوٰۃ مال: <b>' + money(Math.max(0, total)) + '</b> روپے<br>نصاب (چاندی): ' + money(nisab) + ' روپے<br>' +
-      (total >= nisab ? 'زکوٰۃ (۲.۵٪): <b>' + money(total * 0.025) + '</b> روپے' : 'مال نصاب سے کم ہے، زکوٰۃ فرض نہیں ہوتی۔');
+      (total >= nisab ? 'زکوٰۃ (2.5٪): <b>' + money(total * 0.025) + '</b> روپے' : 'مال نصاب سے کم ہے، زکوٰۃ فرض نہیں ہوتی۔');
   }
   ZF.forEach(function (id) { $('#' + id).value = zs[id] || ''; $('#' + id).addEventListener('input', calcZakat); });
   calcZakat();

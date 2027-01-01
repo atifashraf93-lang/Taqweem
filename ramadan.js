@@ -132,7 +132,7 @@
 
   /* ---------- full screen ---------- */
   var el = null, tab = 'today';
-  var TABS = [['today', 'آج کے اعمال'], ['chart', '۳۰ دن'], ['guide', 'رمضان کیسے گزاریں']];
+  var TABS = [['today', 'آج کے اعمال'], ['chart', '30 دن'], ['guide', 'رمضان کیسے گزاریں']];
   function build() {
     if (el) return;
     el = document.createElement('div'); el.id = 'ramadan'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'رمضان المبارک');
@@ -158,13 +158,13 @@
     var r = syncToday(p), dn = doneCount(r), a = ashraOf(p.day), pct = Math.round(dn / R.checks.length * 100);
     return '<div class="rsum"><div class="rring" style="--p:' + pct + '"><i>' + ur(dn) + '/' + ur(R.checks.length) + '</i></div><div><b>روزہ ' + ur(p.day) + ' کے اعمال</b><small>' + esc(a.n) + '</small></div></div>' +
       R.checks.map(function (c) {
-        var on = !!r[c.id], extra = c.id === 'namaz' ? ' <em>' + ur(r.nz || 0) + '/۵</em>' : '';
+        var on = !!r[c.id], extra = c.id === 'namaz' ? ' <em>' + ur(r.nz || 0) + '/5</em>' : '';
         return '<button class="rchk' + (on ? ' on' : '') + '" data-rc="' + c.id + '"><span class="rbox">' + (on ? '✓' : '') + '</span><span class="rct"><b>' + esc(c.t) + extra + '</b><small>' + esc(c.s) + '</small></span></button>';
       }).join('') +
       '<div class="rbox2"><h3>' + esc(a.n) + '</h3><p>' + esc(a.focus) + '</p>' + duaHTML(a.dua) + '</div>';
   }
   function pChart(p) {
-    if (!p || p.kind !== 'ramadan') return '<div class="rempty">۳۰ دن کا چارٹ رمضان المبارک میں بنے گا۔</div>';
+    if (!p || p.kind !== 'ramadan') return '<div class="rempty">30 دن کا چارٹ رمضان المبارک میں بنے گا۔</div>';
     syncToday(p);
     var all = allRecs(), days = [], tot = { roza: 0, taraweeh: 0, tilawat: 0, full: 0 }, sum = 0, n = 0;
     for (var d = 1; d <= 30; d++) {

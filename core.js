@@ -129,7 +129,7 @@
     singapore: { fajr: 20, isha: 18, ur: 'سنگاپور، ملائیشیا، انڈونیشیا', en: 'Singapore / Malaysia / Indonesia' },
     turkey: { fajr: 18, isha: 17, ur: 'دیانت، ترکی', en: 'Diyanet, Turkey' },
     tehran: { fajr: 17.7, isha: 14, maghrib: 4.5, ur: 'تہران (فقہ جعفریہ)', en: 'Tehran (Jafari)' },
-    france: { fajr: 12, isha: 12, ur: 'فرانس (UOIF ۱۲°)', en: 'France (UOIF 12°)' },
+    france: { fajr: 12, isha: 12, ur: 'فرانس (UOIF 12°)', en: 'France (UOIF 12°)' },
     russia: { fajr: 16, isha: 15, ur: 'روس', en: 'Russia' }
   };
   var METHOD_ORDER = ['karachi', 'mwl', 'isna', 'makkah', 'egypt', 'dubai', 'qatar', 'kuwait', 'singapore', 'turkey', 'tehran', 'france', 'russia'];

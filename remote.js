@@ -113,12 +113,13 @@
 
   /* feature usage: only the name of the screen/section that was opened */
   if (FEATURES) document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-tab],[data-hadith],[data-naat],[data-bayan],[data-tf],[data-mushaf],details.sec > summary,[data-go]');
+    var t = e.target.closest && e.target.closest('[data-tab],[data-hadith],[data-naat],[data-bayan],[data-hisaar],[data-tf],[data-mushaf],details.sec > summary,[data-go]');
     if (!t) return;
     var name = t.dataset.tab ? 'tab:' + t.dataset.tab :
       t.hasAttribute('data-hadith') ? 'hadith' :
       t.hasAttribute('data-naat') ? 'naat' :
       t.hasAttribute('data-bayan') ? 'bayan' :
+      t.hasAttribute('data-hisaar') ? 'hisaar' :
       t.hasAttribute('data-tf') ? 'tafseer' :
       t.hasAttribute('data-mushaf') ? 'mushaf' :
       t.dataset.go ? 'go:' + t.dataset.go :

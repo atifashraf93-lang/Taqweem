@@ -14,6 +14,6 @@ await p.evaluate(()=>{[...document.querySelectorAll('#nRowsBox .srow')].filter(b
 console.log('src',await p.evaluate(()=>[document.querySelector('.noaudio')&&1,!!document.getElementById('nPlay'),!!document.querySelector('[data-ndel]')]));
 await p.click('[data-ndel]');await p.waitForTimeout(300);console.log('deleted',await cnt());
 // drive entries
-await p.evaluate(()=>{[...document.querySelectorAll('#nRowsBox .srow')].filter(b=>b.textContent.includes('نعت ۲'))[0].click()});await p.waitForTimeout(300);
+await p.evaluate(()=>{[...document.querySelectorAll('#nRowsBox .srow')].filter(b=>b.textContent.includes('نعت 2'))[0].click()});await p.waitForTimeout(300);
 console.log('drive src',await p.evaluate(()=>document.querySelector('audio')?'':'')||'', await p.evaluate(()=>!!document.getElementById('nPlay')));
 console.log('errors',JSON.stringify(errs));await b.close();srv.close();});

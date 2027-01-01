@@ -3,8 +3,7 @@
 (function () {
   'use strict';
   var Core = window.TaqweemCore, Data = window.TaqweemData;
-  var DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-  function ur(n) { return String(n).replace(/\d/g, function (d) { return DIGITS[+d]; }); }
+  function ur(n) { return String(n); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -217,7 +216,7 @@
       postEl.id = 'dpost'; postEl.hidden = true; postEl.setAttribute('role', 'dialog'); postEl.setAttribute('aria-label', 'پوسٹ');
       postEl.innerHTML = '<div class="dq-top"><button class="dp-x" id="dqX" aria-label="بند کریں">✕</button><b>واٹس ایپ اسٹیٹس پوسٹ</b></div>' +
         '<div class="dq-view"><img id="dqImg" alt="پوسٹ کا نمونہ"><div class="dq-wait" id="dqWait">بن رہی ہے…</div></div>' +
-        '<div class="dq-row" id="dqStyles"></div><div class="dq-row" id="dqFmt"><button data-f="story">اسٹیٹس (۹:۱۶)</button><button data-f="port">پورٹریٹ (۴:۵)</button><button data-f="sq">مربع</button></div><div class="dq-row" id="dqTog"><button data-g="ar">عربی</button><button data-g="ur">اردو ترجمہ</button></div>' +
+        '<div class="dq-row" id="dqStyles"></div><div class="dq-row" id="dqFmt"><button data-f="story">اسٹیٹس (9:16)</button><button data-f="port">پورٹریٹ (4:5)</button><button data-f="sq">مربع</button></div><div class="dq-row" id="dqTog"><button data-g="ar">عربی</button><button data-g="ur">اردو ترجمہ</button></div>' +
         '<div class="dq-row"><button class="dp-p" id="dqShare">شیئر / اسٹیٹس لگائیں</button></div><div class="dq-note" id="dqNote"></div>';
       (document.getElementById('app') || document.body).appendChild(postEl);
       $('#dqStyles').innerHTML = Object.keys(STYLES).map(function (k) { return '<button data-s="' + k + '">' + STYLES[k].name + '</button>'; }).join('');

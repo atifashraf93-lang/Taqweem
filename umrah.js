@@ -53,7 +53,7 @@
     h += '<div class="ubox"><h3>رمی کاؤنٹر (ہر ایک 7 کنکر)</h3>' + RAMI.map(function (d) {
       return '<div class="uday"><b>' + esc(d[1]) + '</b>' + d[2].map(function (j) {
         var k = d[0] + j[0], c = ra[k] || 0;
-        return '<div class="ujam"><span>' + esc(j[1]) + '</span><button class="ubtn" data-um="' + k + '"' + (c >= 7 ? ' disabled' : '') + '>' + (c >= 7 ? '✓ ۷' : '＋ ' + ur(c) + '/۷') + '</button><button class="ux" data-umr="' + k + '" aria-label="صفر">↺</button></div>';
+        return '<div class="ujam"><span>' + esc(j[1]) + '</span><button class="ubtn" data-um="' + k + '"' + (c >= 7 ? ' disabled' : '') + '>' + (c >= 7 ? '✓ 7' : '＋ ' + ur(c) + '/7') + '</button><button class="ux" data-umr="' + k + '" aria-label="صفر">↺</button></div>';
       }).join('') + '</div>';
     }).join('') + '</div>';
     // notes
